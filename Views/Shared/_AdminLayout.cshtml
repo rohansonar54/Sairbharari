@@ -1,0 +1,196 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Admin";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] ?? "Admin Dashboard") - SairBharari Studio</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.quilljs.com/1.3.6/quill.snow.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body id="admin-body">
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="wrapper">
+        <!-- Modern Sidebar -->
+        <nav id="sidebar">
+            <div class="sidebar-header">
+                <a asp-controller="Admin" asp-action="Index" class="text-decoration-none sidebar-brand-badge">
+                    <div class="sidebar-brand-icon">
+                        <i class="fas fa-mountain"></i>
+                    </div>
+                    <div class="sidebar-brand-text">
+                        <h5>SairBharari</h5>
+                        <span>Studio Admin</span>
+                    </div>
+                </a>
+            </div>
+
+            <ul class="components">
+                <li class="menu-category-title">Core Management</li>
+                <li class="@(currentController == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")">
+                    <a asp-controller="Admin" asp-action="Index">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="@(currentController == "AdminTreks" ? "active" : "")">
+                    <a asp-controller="AdminTreks" asp-action="Index">
+                        <i class="fas fa-hiking"></i>
+                        <span>Manage Treks</span>
+                    </a>
+                </li>
+                <li class="@(currentController == "AdminContacts" ? "active" : "")">
+                    <a asp-controller="AdminContacts" asp-action="Index">
+                        <i class="fas fa-envelope-open-text"></i>
+                        <span>Inquiries</span>
+                    </a>
+                </li>
+                <li class="@(currentController == "Admin" && ViewContext.RouteData.Values["action"]?.ToString() == "Settings" ? "active" : "")">
+                    <a asp-controller="Admin" asp-action="Settings">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>Site & WhatsApp</span>
+                    </a>
+                </li>
+
+                <li class="menu-category-title">Media & Content</li>
+                <li class="@(currentController == "AdminBanner" ? "active" : "")">
+                    <a asp-controller="AdminBanner" asp-action="Index">
+                        <i class="fas fa-sliders"></i>
+                        <span>Banner Carousel</span>
+                    </a>
+                </li>
+                <li class="@(currentController == "AdminGallery" ? "active" : "")">
+                    <a asp-controller="AdminGallery" asp-action="Index">
+                        <i class="fas fa-images"></i>
+                        <span>Home Memories</span>
+                    </a>
+                </li>
+                <li class="@(currentController == "AdminGalleryPage" ? "active" : "")">
+                    <a asp-controller="AdminGalleryPage" asp-action="Index">
+                        <i class="fas fa-camera-retro"></i>
+                        <span>Gallery Page</span>
+                    </a>
+                </li>
+                <li class="@(currentController == "AdminLeaders" ? "active" : "")">
+                    <a asp-controller="AdminLeaders" asp-action="Index">
+                        <i class="fas fa-users-cog"></i>
+                        <span>Trail Leaders</span>
+                    </a>
+                </li>
+
+                <li class="menu-category-title">System & Exit</li>
+                <li>
+                    <a asp-controller="Dashboard" asp-action="trek" target="_blank">
+                        <i class="fas fa-globe"></i>
+                        <span>Live Website</span>
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Admin" asp-action="Logout" class="text-danger">
+                        <i class="fas fa-power-off text-danger"></i>
+                        <span>Sign Out</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="d-flex align-items-center justify-content-between">
+                    <small class="text-muted" style="font-size: 11px;">v2.5 Studio</small>
+                    <span class="badge bg-success" style="font-size: 10px; padding: 4px 8px;">Active</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div id="content">
+            <!-- Modern Topbar -->
+            <header class="admin-topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebarToggleBtn" class="btn-sidebar-toggle" title="Toggle Navigation Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="system-status-indicator d-none d-sm-inline-flex">
+                        <span class="status-pulse-dot"></span>
+                        <span>Server Online</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <a asp-controller="Dashboard" asp-action="trek" target="_blank" class="btn-visit-site d-none d-md-inline-flex">
+                        <i class="fas fa-external-link-alt"></i>
+                        <span>Visit Public Site</span>
+                    </a>
+
+                    <div class="dropdown">
+                        <div class="admin-profile-pill" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="admin-avatar">
+                                A
+                            </div>
+                            <div class="d-none d-md-block text-start me-1">
+                                <div style="font-size: 13px; font-weight: 700; line-height: 1.2;">Administrator</div>
+                                <div style="font-size: 11px; color: #64748b;">Super Admin</div>
+                            </div>
+                            <i class="fas fa-chevron-down" style="font-size: 11px; color: #94a3b8; margin-left: 4px;"></i>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0" style="border-radius: 12px; min-width: 200px; padding: 8px;">
+                            <li><h6 class="dropdown-header" style="font-size: 12px; font-weight: 700;">Account Actions</h6></li>
+                            <li>
+                                <a class="dropdown-item py-2" asp-controller="Admin" asp-action="Index">
+                                    <i class="fas fa-chart-pie me-2 text-primary"></i> Dashboard
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item py-2" asp-controller="AdminTreks" asp-action="Index">
+                                    <i class="fas fa-hiking me-2 text-success"></i> Manage Treks
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                            <li>
+                                <a class="dropdown-item py-2 text-danger" asp-controller="Admin" asp-action="Logout">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Sign Out
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Render Area -->
+            <main>
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <!-- Core Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Sidebar toggle for mobile & desktop
+            $('#sidebarToggleBtn').on('click', function () {
+                $('#sidebar').toggleClass('show-sidebar');
+                $('#sidebarBackdrop').toggleClass('active');
+            });
+
+            $('#sidebarBackdrop').on('click', function () {
+                $('#sidebar').removeClass('show-sidebar');
+                $(this).removeClass('active');
+            });
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

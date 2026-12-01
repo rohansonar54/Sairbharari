@@ -1,0 +1,356 @@
+@model SairBharari.Models.AdminDashboardViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Admin Studio Dashboard";
+}
+
+<!-- Page Hero -->
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-chart-pie me-2 text-primary"></i>Admin Overview</h2>
+        <p>Live metrics, recent participant signups, and rapid catalog controls</p>
+    </div>
+    <div>
+        <a asp-controller="AdminTreks" asp-action="Create" class="btn btn-primary shadow-sm">
+            <i class="fas fa-plus-circle me-1"></i> Add New Trek
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    <!-- Modern Stat Cards Grid -->
+    <div class="dashboard-metrics-grid">
+        <!-- Total Treks -->
+        <div class="pro-stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-card-title">Total Treks</div>
+                    <div class="stat-card-value">@Model.TotalTreks</div>
+                </div>
+                <div class="stat-card-icon primary">
+                    <i class="fas fa-hiking"></i>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <span>Active expeditions</span>
+                <a asp-controller="AdminTreks" asp-action="Index">
+                    <span>Manage</span> <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Total Users -->
+        <div class="pro-stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-card-title">Enrolled Trekkers</div>
+                    <div class="stat-card-value">@Model.TotalUsers</div>
+                </div>
+                <div class="stat-card-icon success">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <span>Registered explorers</span>
+                <a asp-controller="AdminTreks" asp-action="Index">
+                    <span>View list</span> <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Contact Inquiries -->
+        <div class="pro-stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-card-title">Customer Inquiries</div>
+                    <div class="stat-card-value">@Model.TotalContacts</div>
+                </div>
+                <div class="stat-card-icon info">
+                    <i class="fas fa-envelope-open-text"></i>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <span>Questions received</span>
+                <a asp-controller="AdminContacts" asp-action="Index">
+                    <span>Respond</span> <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Gallery Photos -->
+        <div class="pro-stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-card-title">Gallery Highlights</div>
+                    <div class="stat-card-value">@Model.TotalGalleryItems</div>
+                </div>
+                <div class="stat-card-icon warning">
+                    <i class="fas fa-images"></i>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <span>Moments published</span>
+                <a asp-controller="AdminGallery" asp-action="Index">
+                    <span>Curate</span> <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Trail Leaders -->
+        <div class="pro-stat-card">
+            <div class="stat-card-top">
+                <div>
+                    <div class="stat-card-title">Trail Leaders</div>
+                    <div class="stat-card-value">@Model.TotalLeaders</div>
+                </div>
+                <div class="stat-card-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;">
+                    <i class="fas fa-users-cog"></i>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <span>Active guides</span>
+                <a asp-controller="AdminLeaders" asp-action="Index">
+                    <span>Manage</span> <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Enrollments Card -->
+    <div class="pro-card">
+        <div class="pro-card-header">
+            <h5>
+                <span class="status-pulse-dot" style="background: #ef4444; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);"></span>
+                <span>Live Trek Enrollments</span>
+                <span class="badge bg-danger ms-2 rounded-pill px-2 py-1" id="enrollmentCountBadge">0</span>
+            </h5>
+            <button class="btn btn-sm btn-outline-secondary rounded-pill" id="clearEnrollmentsBtn">
+                <i class="fas fa-check-double me-1"></i> Mark All Viewed
+            </button>
+        </div>
+        <div class="table-responsive">
+            <table class="table-pro">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Status</th>
+                        <th>Participant Name</th>
+                        <th>Email Address</th>
+                        <th>Phone</th>
+                        <th>Trek Package</th>
+                        <th>Enrolled On</th>
+                        <th class="text-end" style="width: 100px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="enrollmentsTableBody">
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="fas fa-inbox fa-3x mb-3 text-secondary opacity-50"></i>
+                            <div class="fw-semibold">No pending enrollments</div>
+                            <small class="text-muted">New participant registrations will appear here instantly</small>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <div class="pro-card">
+        <div class="pro-card-header">
+            <h5><i class="fas fa-bolt text-warning me-2"></i>Quick Management Shortcuts</h5>
+        </div>
+        <div class="pro-card-body">
+            <div class="quick-actions-grid">
+                <a asp-controller="AdminTreks" asp-action="Create" class="quick-action-tile">
+                    <div class="quick-action-icon" style="background: linear-gradient(135deg, #f04c26 0%, #ff7a59 100%);">
+                        <i class="fas fa-plus"></i>
+                    </div>
+                    <div class="quick-action-info">
+                        <h6>Create New Trek</h6>
+                        <span>Publish upcoming expedition</span>
+                    </div>
+                </a>
+
+                <a asp-controller="AdminGallery" asp-action="Create" class="quick-action-tile">
+                    <div class="quick-action-icon" style="background: linear-gradient(135deg, #059669 0%, #34d399 100%);">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <div class="quick-action-info">
+                        <h6>Upload Highlight</h6>
+                        <span>Add home moment photo</span>
+                    </div>
+                </a>
+
+                <a asp-controller="AdminGalleryPage" asp-action="Index" class="quick-action-tile">
+                    <div class="quick-action-icon" style="background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);">
+                        <i class="fas fa-photo-video"></i>
+                    </div>
+                    <div class="quick-action-info">
+                        <h6>Gallery Page</h6>
+                        <span>Organize full album sliders</span>
+                    </div>
+                </a>
+
+                <a asp-controller="AdminContacts" asp-action="Index" class="quick-action-tile">
+                    <div class="quick-action-icon" style="background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="quick-action-info">
+                        <h6>Review Inquiries</h6>
+                        <span>Answer trekker messages</span>
+                    </div>
+                </a>
+
+                <a asp-controller="AdminLeaders" asp-action="Index" class="quick-action-tile">
+                    <div class="quick-action-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);">
+                        <i class="fas fa-users-cog"></i>
+                    </div>
+                    <div class="quick-action-info">
+                        <h6>Trail Leaders</h6>
+                        <span>Configure guides team</span>
+                    </div>
+                </a>
+
+                <a asp-controller="AdminBanner" asp-action="Index" class="quick-action-tile">
+                    <div class="quick-action-icon" style="background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);">
+                        <i class="fas fa-sliders"></i>
+                    </div>
+                    <div class="quick-action-info">
+                        <h6>Banner Carousel</h6>
+                        <span>Edit hero rotating texts</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentEnrollments = [];
+
+        // Check for new enrollments every 5 seconds
+        function checkEnrollments() {
+            fetch('@Url.Action("CheckNewEnrollments", "Admin")')
+                .then(response => response.json())
+                .then(data => {
+                    currentEnrollments = data.enrollments || [];
+                    
+                    // Update badge count
+                    const badge = document.getElementById('enrollmentCountBadge');
+                    if (badge) badge.textContent = data.count || 0;
+                    
+                    if (data.count > 0 && data.enrollments) {
+                        updateEnrollmentsTable(data.enrollments);
+                    } else {
+                        showEmptyState();
+                    }
+                })
+                .catch(error => console.error('Error checking enrollments:', error));
+        }
+
+        function updateEnrollmentsTable(enrollments) {
+            const tbody = document.getElementById('enrollmentsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            
+            enrollments.forEach(function(e) {
+                const row = document.createElement('tr');
+                row.className = 'table-light animate-pulse';
+                
+                // Status badge
+                const newBadgeCell = document.createElement('td');
+                newBadgeCell.innerHTML = '<span class="badge bg-danger rounded-pill">NEW</span>';
+                
+                // Name with initials avatar
+                const nameCell = document.createElement('td');
+                const initials = (e.fullName || 'T').split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                nameCell.innerHTML = '<div class="d-flex align-items-center"><span class="avatar-circle">' + initials + '</span><strong>' + (e.fullName || '-') + '</strong></div>';
+                
+                // Email
+                const emailCell = document.createElement('td');
+                emailCell.textContent = e.email || '(Not provided)';
+                emailCell.className = e.email ? '' : 'text-muted fst-italic';
+                
+                // Phone
+                const phoneCell = document.createElement('td');
+                phoneCell.innerHTML = e.phone ? '<a href="tel:' + e.phone + '" class="text-decoration-none fw-semibold">' + e.phone + '</a>' : '-';
+                
+                // Trek ID
+                const trekIdCell = document.createElement('td');
+                trekIdCell.innerHTML = '<span class="badge bg-primary rounded-pill px-2 py-1">Trek #' + e.trekId + '</span>';
+                
+                // Created On
+                const createdOnCell = document.createElement('td');
+                createdOnCell.innerHTML = '<small class="text-muted">' + (e.createdOn || '-') + '</small>';
+                
+                // Action link
+                const actionCell = document.createElement('td');
+                actionCell.className = 'text-end';
+                const actionLink = document.createElement('a');
+                actionLink.href = '@Url.Action("Users", "AdminTreks")' + '?trekId=' + e.trekId;
+                actionLink.className = 'btn btn-sm btn-outline-primary rounded-pill px-3';
+                actionLink.innerHTML = '<i class="fas fa-eye me-1"></i> View';
+                actionCell.appendChild(actionLink);
+                
+                row.appendChild(newBadgeCell);
+                row.appendChild(nameCell);
+                row.appendChild(emailCell);
+                row.appendChild(phoneCell);
+                row.appendChild(trekIdCell);
+                row.appendChild(createdOnCell);
+                row.appendChild(actionCell);
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function showEmptyState() {
+            const tbody = document.getElementById('enrollmentsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <i class="fas fa-inbox fa-3x mb-3 text-secondary opacity-50"></i>
+                        <div class="fw-semibold">No pending enrollments</div>
+                        <small class="text-muted">New participant registrations will appear here instantly</small>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function markAsViewed() {
+            if (currentEnrollments.length > 0) {
+                let highestUserId = 0;
+                for (let i = 0; i < currentEnrollments.length; i++) {
+                    if (currentEnrollments[i].userId > highestUserId) {
+                        highestUserId = currentEnrollments[i].userId;
+                    }
+                }
+                
+                fetch('@Url.Action("MarkEnrollmentsViewed", "Admin")', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ highestUserId: highestUserId })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showEmptyState();
+                        currentEnrollments = [];
+                        const badge = document.getElementById('enrollmentCountBadge');
+                        if (badge) badge.textContent = '0';
+                    }
+                })
+                .catch(error => console.error('Error marking viewed:', error));
+            }
+        }
+
+        const clearBtn = document.getElementById('clearEnrollmentsBtn');
+        if (clearBtn) clearBtn.addEventListener('click', markAsViewed);
+
+        // Polling
+        checkEnrollments();
+        setInterval(checkEnrollments, 5000);
+    </script>
+}

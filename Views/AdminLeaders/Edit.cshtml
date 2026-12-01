@@ -1,0 +1,106 @@
+@model SairBharari.Models.Entities.TrailLeader
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Trail Leader";
+    var photoUrl = string.IsNullOrEmpty(Model.ImagePath) ? "/images/trail.jpg" : Model.ImagePath;
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-user-edit text-primary me-2"></i>Edit Trail Leader</h2>
+        <p>Update designation, bio, display order, or photo for <strong>@Model.FullName</strong></p>
+    </div>
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Leaders
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    <div class="pro-card">
+        <div class="pro-card-header">
+            <h5 class="mb-0"><i class="fas fa-id-card me-2 text-primary"></i>Leader Details (#@Model.LeaderId)</h5>
+        </div>
+        <div class="pro-card-body">
+            <form asp-action="Edit" asp-route-id="@Model.LeaderId" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="LeaderId" />
+                <input type="hidden" asp-for="ImagePath" />
+                <input type="hidden" asp-for="CreatedOn" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label fw-bold">Full Name *</label>
+                                <input asp-for="FullName" class="form-control" placeholder="e.g. Dinesh K. Shinde" required />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Role" class="form-label fw-bold">Role / Designation *</label>
+                                <input asp-for="Role" class="form-control" placeholder="e.g. Founder & Chief Trail Leader" required />
+                                <span asp-validation-for="Role" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Bio" class="form-label fw-bold">Biography & Mountain Experience</label>
+                            <textarea asp-for="Bio" class="form-control" rows="4" placeholder="Briefly describe their trekking experience, certifications, and leadership qualities..."></textarea>
+                            <span asp-validation-for="Bio" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="DisplayOrder" class="form-label fw-bold">Display Order</label>
+                                <input asp-for="DisplayOrder" type="number" class="form-control" min="1" max="99" />
+                                <span class="form-text text-muted small">Leaders with lower numbers appear first on the About page.</span>
+                            </div>
+
+                            <div class="col-md-6 d-flex align-items-center">
+                                <div class="form-check form-switch mt-3">
+                                    <input asp-for="IsActive" class="form-check-input" type="checkbox" id="isActiveSwitch" />
+                                    <label class="form-check-label fw-bold ms-2" for="isActiveSwitch">Active & Visible on Site</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <label class="form-label fw-bold">Profile Photo</label>
+                        <div class="p-3 text-center rounded-3 border" style="background: rgba(255,255,255,0.03);">
+                            <div class="mb-3 mx-auto" style="width: 140px; height: 140px; border-radius: 50%; overflow: hidden; border: 3px solid #6366f1; background: #2d3748;">
+                                <img id="previewImage" src="@photoUrl" alt="@Model.FullName" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/images/trail.jpg'" />
+                            </div>
+                            <input type="file" name="imageFile" id="imageFileInput" class="form-control form-control-sm mb-2" accept="image/*" onchange="previewFile(this)" />
+                            <small class="text-muted d-block">Leave blank to keep existing photo. Upload new image to change.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-4 border-top mt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 py-2">
+                        <i class="fas fa-save me-1"></i> Update Trail Leader
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewFile(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

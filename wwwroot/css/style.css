@@ -1,0 +1,18 @@
+
+
+
+argin-left: 10px;
+}
+
+    .whatsapp-btn:hover {
+        background-color: #1ebe5d;
+    }
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+/*======MEDIA QUERY ENDS====*/

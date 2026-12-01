@@ -1,0 +1,29 @@
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+publish/
+out/
+
+# Visual Studio & VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# Database local files (keep App_Data/sitesettings.json)
+*.mdf
+*.ldf
+*.ndf
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

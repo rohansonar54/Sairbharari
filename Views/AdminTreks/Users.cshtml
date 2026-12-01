@@ -1,0 +1,96 @@
+@model IEnumerable<SairBharari.Models.TrekUserModel>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = $"Enrolled Trekkers - Trek #{ViewBag.TrekId}";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-users text-primary me-2"></i>Enrolled Participants</h2>
+        <p>Participant manifest for Trek #@ViewBag.TrekId</p>
+    </div>
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Treks
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    <div class="pro-card">
+        <div class="pro-card-header">
+            <h5><i class="fas fa-id-card text-success me-2"></i>Participant Manifest (@(Model?.Count() ?? 0) Trekkers)</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table-pro">
+                        <thead>
+                            <tr>
+                                <th>Participant Name</th>
+                                <th>Email Address</th>
+                                <th>Phone / WhatsApp</th>
+                                <th>Age</th>
+                                <th>Registered On</th>
+                                <th>Special Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model)
+                            {
+                                var initials = (user.FullName ?? "T").Split(' ').Select(n => n.Length > 0 ? n[0].ToString() : "").Take(2);
+                                var initialsStr = string.Join("", initials).ToUpper();
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="avatar-circle">@(string.IsNullOrEmpty(initialsStr) ? "T" : initialsStr)</span>
+                                            <strong>@user.FullName</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(user.Email))
+                                        {
+                                            <a href="mailto:@user.Email" class="text-decoration-none">@user.Email</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted fst-italic">Not provided</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(user.Phone))
+                                        {
+                                            <a href="tel:@user.Phone" class="text-decoration-none fw-semibold">@user.Phone</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">@user.Age yrs</span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@user.CreatedOn.ToString("dd-MMM-yyyy")</small>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted small">@(string.IsNullOrEmpty(user.AdditionalNote) ? "None" : user.AdditionalNote)</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-user-friends text-muted" style="font-size: 3.5rem;"></i>
+                    <h5 class="mt-3 text-dark fw-bold">No Enrolled Trekkers Yet</h5>
+                    <p class="text-muted">No one has registered for this trek package yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

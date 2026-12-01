@@ -1,0 +1,99 @@
+@model IEnumerable<SairBharari.Models.GalleryModel>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Home Highlights Gallery";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-images text-primary me-2"></i>Home Memories Gallery</h2>
+        <p>Curate photos featured in the homepage Memories section</p>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-primary shadow-sm rounded-pill px-3">
+            <i class="fas fa-plus-circle me-1"></i> Add Highlight Photo
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 12px;">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="pro-card">
+        <div class="pro-card-header">
+            <h5><i class="fas fa-camera text-primary me-2"></i>Published Photos (@(Model?.Count() ?? 0))</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table-pro">
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">Photo</th>
+                                <th>Asset Path</th>
+                                <th>Story Link</th>
+                                <th class="text-end" style="width: 140px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div style="width: 70px; height: 50px; border-radius: 8px; overflow: hidden; background: #eee;">
+                                            <img src="@item.ImagePath" alt="Highlight" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='/images/Gallery/placeholder.jpg';" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark">@System.IO.Path.GetFileName(item.ImagePath ?? "")</div>
+                                        <small class="text-muted">@item.ImagePath</small>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.Link))
+                                        {
+                                            <a href="@item.Link" target="_blank" class="text-decoration-none">
+                                                <i class="fab fa-instagram text-danger me-1"></i> View Story Link
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">None attached</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-images text-muted" style="font-size: 3.5rem;"></i>
+                    <h5 class="mt-3 text-dark fw-bold">No Highlight Photos</h5>
+                    <p class="text-muted">Get started by uploading your first adventure highlight photo.</p>
+                    <a asp-action="Create" class="btn btn-primary rounded-pill px-4 mt-2">
+                        <i class="fas fa-plus-circle me-1"></i> Add Highlight Photo
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

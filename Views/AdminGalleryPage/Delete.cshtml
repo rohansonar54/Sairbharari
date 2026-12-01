@@ -1,0 +1,54 @@
+@model SairBharari.Models.GalleryItem
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Delete Gallery Slide Confirmation";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-trash-alt text-danger me-2"></i>Delete Gallery Slide</h2>
+        <p>Permanently remove this banner slide from the gallery page album</p>
+    </div>
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Gallery Page
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    <div class="pro-card border-danger" style="border-width: 1.5px;">
+        <div class="pro-card-header bg-danger text-white">
+            <h5 class="text-white"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+        </div>
+        <div class="pro-card-body">
+            <p class="text-danger fw-bold fs-5 mb-4">
+                Are you sure you want to remove slide #@Model.SeqNo?
+            </p>
+
+            <dl class="row g-3 mb-4">
+                <dt class="col-sm-3 text-muted">Sequence No</dt>
+                <dd class="col-sm-9 fw-bold">#@Model.SeqNo</dd>
+
+                <dt class="col-sm-3 text-muted">Preview</dt>
+                <dd class="col-sm-9">
+                    <img src="@Model.ImageUrl" alt="Slide" class="img-thumbnail" style="max-height: 120px;" onerror="this.onerror=null;this.src='/images/GalleryPage/placeholder.jpg';" />
+                </dd>
+
+                <dt class="col-sm-3 text-muted">Asset Path</dt>
+                <dd class="col-sm-9 text-muted font-monospace">@Model.ImageUrl</dd>
+
+                <dt class="col-sm-3 text-muted">Caption</dt>
+                <dd class="col-sm-9">@(string.IsNullOrEmpty(Model.Caption) ? "None" : Model.Caption)</dd>
+            </dl>
+
+            <form asp-action="Delete" method="post" class="border-top pt-3 d-flex gap-2">
+                <input type="hidden" asp-for="SeqNo" />
+                <button type="submit" class="btn btn-danger px-4 shadow-sm">
+                    <i class="fas fa-trash-alt me-1"></i> Delete Slide
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

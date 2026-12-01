@@ -1,0 +1,316 @@
+@model SairBharari.Models.TrekModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Create Trek";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-plus-circle me-2 text-primary"></i>Create New Trek</h2>
+        <p>Configure schedule, trail itinerary, pricing, and upload high-res banners</p>
+    </div>
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Treks
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    @if (TempData["ValidationErrors"] != null)
+    {
+        <div class="alert alert-danger shadow-sm border-0 mb-4" style="border-radius: 12px;">
+            <i class="fas fa-exclamation-circle me-2"></i><strong>Validation Errors:</strong> @TempData["ValidationErrors"]
+        </div>
+    }
+
+    <div class="pro-card">
+        <div class="pro-card-body">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="Title" class="form-label fw-bold">Trek Name</label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="Location" class="form-label fw-bold">Location</label>
+                    <input asp-for="Location" class="form-control" />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="FromDate" class="form-label fw-bold">From Date</label>
+                    <input asp-for="FromDate" type="date" class="form-control" />
+                    <span asp-validation-for="FromDate" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="ToDate" class="form-label fw-bold">To Date</label>
+                    <input asp-for="ToDate" type="date" class="form-control" />
+                    <span asp-validation-for="ToDate" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="TrekFees" class="form-label fw-bold">Trek Fees</label>
+                    <input asp-for="TrekFees" class="form-control" />
+                    <span asp-validation-for="TrekFees" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label asp-for="Slogan" class="form-label fw-bold">Slogan</label>
+                    <input asp-for="Slogan" class="form-control" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Description" class="form-label fw-bold">Description</label>
+            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <!-- Trek Cover Image Upload -->
+        <div class="form-group mb-4">
+            <label asp-for="ImagePath" class="form-label fw-bold">Trek Cover Image <span class="text-danger">*</span></label>
+            <div class="pro-upload-dropzone" onclick="document.getElementById('trekImageFileInput').click()">
+                <div class="upload-icon-circle">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="upload-title">Click to upload trek cover photo</div>
+                <div class="upload-subtitle">Recommended size: 800 × 600 px (JPG, PNG, WebP)</div>
+                <button type="button" class="btn-upload-browse">
+                    <i class="fas fa-folder-open"></i> Browse File
+                </button>
+                <input asp-for="ImagePath" type="hidden" id="imagePathInput" />
+            </div>
+            <input type="file" id="trekImageFileInput" name="imageFile" accept="image/*" style="display: none;" />
+            <span asp-validation-for="ImagePath" class="text-danger"></span>
+
+            <div class="pro-preview-box" id="imagePreviewContainer" style="display: none;">
+                <div class="preview-thumb-wrap">
+                    <img id="imagePreview" src="" alt="Cover Preview" />
+                </div>
+                <div class="preview-file-details">
+                    <div class="preview-file-name" id="coverFileName">Cover Image Selected</div>
+                    <div class="preview-file-meta"><i class="fas fa-check-circle"></i> Ready for upload</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" onclick="event.stopPropagation(); document.getElementById('trekImageFileInput').value=''; document.getElementById('imagePreviewContainer').style.display='none'; document.getElementById('imagePathInput').value='';">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Trek Detail Hero Image Upload -->
+        <div class="form-group mb-4">
+            <label asp-for="TrekDetailImagePath" class="form-label fw-bold">Trek Detail Page Hero Image (Optional)</label>
+            <div class="pro-upload-dropzone" onclick="document.getElementById('detailImageFileInput').click()">
+                <div class="upload-icon-circle" style="color: #0284c7;">
+                    <i class="fas fa-image"></i>
+                </div>
+                <div class="upload-title">Click to upload wide detail hero photo</div>
+                <div class="upload-subtitle">Recommended size: 1200 × 800 px (JPG, PNG, WebP)</div>
+                <button type="button" class="btn-upload-browse">
+                    <i class="fas fa-folder-open"></i> Browse File
+                </button>
+                <input asp-for="TrekDetailImagePath" type="hidden" id="detailImagePathInput" />
+            </div>
+            <input type="file" id="detailImageFileInput" name="detailImageFile" accept="image/*" style="display: none;" />
+
+            <div class="pro-preview-box" id="detailImagePreviewContainer" style="display: none;">
+                <div class="preview-thumb-wrap">
+                    <img id="detailImagePreview" src="" alt="Detail Preview" />
+                </div>
+                <div class="preview-file-details">
+                    <div class="preview-file-name" id="detailFileName">Detail Hero Selected</div>
+                    <div class="preview-file-meta"><i class="fas fa-check-circle"></i> Ready for upload</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill" onclick="event.stopPropagation(); document.getElementById('detailImageFileInput').value=''; document.getElementById('detailImagePreviewContainer').style.display='none'; document.getElementById('detailImagePathInput').value='';">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Itinerary" class="form-label fw-bold">Itinerary</label>
+            <div id="itinerary-editor" style="height: 200px;"></div>
+            <textarea asp-for="Itinerary" id="itinerary-hidden" style="display: none;"></textarea>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="InclusionsExclusions" class="form-label fw-bold">Inclusions/Exclusions</label>
+            <div id="inclusions-editor" style="height: 200px;"></div>
+            <textarea asp-for="InclusionsExclusions" id="inclusions-hidden" style="display: none;"></textarea>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="PackingList" class="form-label fw-bold">Packing List</label>
+            <div id="packinglist-editor" style="height: 200px;"></div>
+            <textarea asp-for="PackingList" id="packinglist-hidden" style="display: none;"></textarea>
+        </div>
+
+        <div class="form-group mb-3">
+            <div class="form-check">
+                <input asp-for="IsFeatured" type="checkbox" class="form-check-input" />
+                <label asp-for="IsFeatured" class="form-check-label fw-bold">Featured Trek</label>
+            </div>
+        </div>
+
+        <div class="form-group mb-3">
+            <div class="form-check">
+                <input asp-for="IsPastEvent" type="checkbox" class="form-check-input" />
+                <label asp-for="IsPastEvent" class="form-check-label fw-bold">Show as Past Event</label>
+            </div>
+        </div>
+
+                <div class="d-flex gap-2 pt-3 border-top">
+                    <button type="submit" class="btn btn-primary px-4 shadow-sm"><i class="fas fa-save me-1"></i> Save & Publish Trek</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary px-4"><i class="fas fa-times me-1"></i> Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    
+    <script>
+        // Set default dates to today when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            
+            const fromDateInput = document.getElementById('FromDate');
+            const toDateInput = document.getElementById('ToDate');
+            
+            if (fromDateInput && !fromDateInput.value) {
+                fromDateInput.value = today;
+            }
+            
+            if (toDateInput && !toDateInput.value) {
+                toDateInput.value = today;
+            }
+        });
+        
+        // Main trek image upload
+        document.getElementById('trekImageFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('imagePreview').src = event.target.result;
+                    document.getElementById('imagePreviewContainer').style.display = 'flex';
+                    document.getElementById('coverFileName').textContent = file.name;
+                };
+                reader.readAsDataURL(file);
+                document.getElementById('imagePathInput').value = '/images/MainTrek/' + file.name;
+            }
+        });
+
+        // Trek detail image upload
+        document.getElementById('detailImageFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    document.getElementById('detailImagePreview').src = event.target.result;
+                    document.getElementById('detailImagePreviewContainer').style.display = 'flex';
+                    document.getElementById('detailFileName').textContent = file.name;
+                };
+                reader.readAsDataURL(file);
+                document.getElementById('detailImagePathInput').value = '/images/TrekDetails/' + file.name;
+            }
+        });
+
+        // Initialize Quill editors
+        document.addEventListener('DOMContentLoaded', function() {
+            // Itinerary editor
+            var itineraryEditor = new Quill('#itinerary-editor', {
+                theme: 'snow',
+                modules: {
+                    toolbar: [
+                        ['bold', 'italic', 'underline', 'strike'],
+                        ['blockquote', 'code-block'],
+                        [{ 'header': 1 }, { 'header': 2 }],
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        [{ 'script': 'sub'}, { 'script': 'super' }],
+                        [{ 'indent': '-1'}, { 'indent': '+1' }],
+                        [{ 'direction': 'rtl' }],
+                        [{ 'size': ['small', false, 'large', 'huge'] }],
+                        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                        [{ 'color': [] }, { 'background': [] }],
+                        [{ 'font': [] }],
+                        [{ 'align': [] }],
+                        ['clean']
+                    ]
+                }
+            });
+
+            // Inclusions/Exclusions editor
+            var inclusionsEditor = new Quill('#inclusions-editor', {
+                theme: 'snow',
+                modules: {
+                    toolbar: [
+                        ['bold', 'italic', 'underline', 'strike'],
+                        ['blockquote', 'code-block'],
+                        [{ 'header': 1 }, { 'header': 2 }],
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        [{ 'script': 'sub'}, { 'script': 'super' }],
+                        [{ 'indent': '-1'}, { 'indent': '+1' }],
+                        [{ 'direction': 'rtl' }],
+                        [{ 'size': ['small', false, 'large', 'huge'] }],
+                        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                        [{ 'color': [] }, { 'background': [] }],
+                        [{ 'font': [] }],
+                        [{ 'align': [] }],
+                        ['clean']
+                    ]
+                }
+            });
+
+            // Packing List editor
+            var packingListEditor = new Quill('#packinglist-editor', {
+                theme: 'snow',
+                modules: {
+                    toolbar: [
+                        ['bold', 'italic', 'underline', 'strike'],
+                        ['blockquote', 'code-block'],
+                        [{ 'header': 1 }, { 'header': 2 }],
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        [{ 'script': 'sub'}, { 'script': 'super' }],
+                        [{ 'indent': '-1'}, { 'indent': '+1' }],
+                        [{ 'direction': 'rtl' }],
+                        [{ 'size': ['small', false, 'large', 'huge'] }],
+                        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+                        [{ 'color': [] }, { 'background': [] }],
+                        [{ 'font': [] }],
+                        [{ 'align': [] }],
+                        ['clean']
+                    ]
+                }
+            });
+
+            // Sync content from editors to hidden textareas before form submission
+            document.querySelector('form').addEventListener('submit', function() {
+                document.getElementById('itinerary-hidden').value = itineraryEditor.root.innerHTML;
+                document.getElementById('inclusions-hidden').value = inclusionsEditor.root.innerHTML;
+                document.getElementById('packinglist-hidden').value = packingListEditor.root.innerHTML;
+            });
+        });
+    </script>
+}

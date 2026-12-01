@@ -1,0 +1,142 @@
+@model IEnumerable<SairBharari.Models.TrekModel>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Manage Treks";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-hiking text-primary me-2"></i>Manage Treks</h2>
+        <p>Create, edit, and organize your trekking packages and view enrolled participants</p>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-primary px-3 py-2 shadow-sm rounded-pill">
+            <i class="fas fa-plus-circle me-1"></i> Create New Trek
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+        <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["LoginError"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>@TempData["LoginError"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-body p-0">
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3" style="width: 70px;">Image</th>
+                            <th>Trek Details</th>
+                            <th>Location</th>
+                            <th>Schedule</th>
+                            <th>Fees</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Enrolled</th>
+                            <th class="text-end pe-3" style="width: 140px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-3">
+                                    <div style="width: 55px; height: 55px; border-radius: 8px; overflow: hidden; background: #eee;">
+                                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                                        {
+                                            <img src="@item.ImagePath" alt="@item.Title" style="width: 100%; height: 100%; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted">
+                                                <i class="fas fa-mountain"></i>
+                                            </div>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark fs-6">@item.Title</div>
+                                    @if (!string.IsNullOrEmpty(item.Slogan))
+                                    {
+                                        <small class="text-muted text-truncate d-block" style="max-width: 250px;">@item.Slogan</small>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="text-secondary"><i class="fas fa-map-marker-alt text-danger me-1"></i>@item.Location</span>
+                                </td>
+                                <td>
+                                    <small class="d-block text-dark fw-semibold">
+                                        <i class="far fa-calendar-alt text-primary me-1"></i>@(item.FromDate != DateTime.MinValue ? item.FromDate.ToString("dd MMM yyyy") : "TBD")
+                                    </small>
+                                    <small class="text-muted">
+                                        to @(item.ToDate != DateTime.MinValue ? item.ToDate.ToString("dd MMM yyyy") : "TBD")
+                                    </small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border fs-6 fw-bold">₹@item.TrekFees.ToString("N0")</span>
+                                </td>
+                                <td class="text-center">
+                                    @if (item.IsPastEvent)
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary border px-2 py-1"><i class="fas fa-flag-checkered me-1"></i>Past Event</span>
+                                    }
+                                    else if (item.IsFeatured)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><i class="fas fa-star me-1"></i>Upcoming & Featured</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-secondary border px-2 py-1">Standard</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Users" asp-route-trekId="@item.TrekId" class="btn btn-sm btn-outline-info rounded-pill px-3" title="View Enrolled Users">
+                                        <i class="fas fa-users me-1"></i> View
+                                    </a>
+                                </td>
+                                <td class="text-end pe-3">
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Edit" asp-route-id="@item.TrekId" class="btn btn-sm btn-outline-primary" title="Edit Trek">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.TrekId" class="btn btn-sm btn-outline-danger" title="Delete Trek">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-hiking text-muted mb-3" style="font-size: 3.5rem;"></i>
+                <h4 class="fw-bold text-dark">No Treks Found</h4>
+                <p class="text-muted">You haven't created any treks yet. Get started by adding your first adventure!</p>
+                <a asp-action="Create" class="btn btn-primary rounded-pill px-4 mt-2">
+                    <i class="fas fa-plus-circle me-1"></i> Add Your First Trek
+                </a>
+            </div>
+        }
+    </div>
+</div>
+</div>

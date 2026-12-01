@@ -1,0 +1,55 @@
+@model SairBharari.Models.TrekModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Delete Trek Confirmation";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-trash-alt text-danger me-2"></i>Delete Trek Package</h2>
+        <p>Permanently remove this expedition and associated records</p>
+    </div>
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Treks
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    <div class="pro-card border-danger" style="border-width: 1.5px;">
+        <div class="pro-card-header bg-danger text-white">
+            <h5 class="text-white"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+        </div>
+        <div class="pro-card-body">
+            <p class="text-danger fw-bold fs-5 mb-4">
+                Are you sure you want to permanently delete the trek "@Model.Title"?
+            </p>
+
+            <dl class="row g-3 mb-4">
+                <dt class="col-sm-3 text-muted">Trek Title</dt>
+                <dd class="col-sm-9 fw-bold">@Model.Title</dd>
+
+                <dt class="col-sm-3 text-muted">Location</dt>
+                <dd class="col-sm-9">@Model.Location</dd>
+
+                <dt class="col-sm-3 text-muted">Dates</dt>
+                <dd class="col-sm-9">
+                    @(Model.FromDate != DateTime.MinValue ? Model.FromDate.ToString("dd-MMM-yyyy") : "TBD") to 
+                    @(Model.ToDate != DateTime.MinValue ? Model.ToDate.ToString("dd-MMM-yyyy") : "TBD")
+                </dd>
+
+                <dt class="col-sm-3 text-muted">Trek Fees</dt>
+                <dd class="col-sm-9">₹@Model.TrekFees.ToString("N0")</dd>
+            </dl>
+
+            <form asp-action="Delete" method="post" class="border-top pt-3 d-flex gap-2">
+                <input type="hidden" asp-for="TrekId" />
+                <button type="submit" class="btn btn-danger px-4 shadow-sm">
+                    <i class="fas fa-trash-alt me-1"></i> Permanently Delete
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>

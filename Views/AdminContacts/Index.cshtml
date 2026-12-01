@@ -1,0 +1,84 @@
+@model IEnumerable<SairBharari.Models.ContactAdminModel>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Customer Inquiries";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-envelope-open-text me-2 text-primary"></i>Customer Inquiries</h2>
+        <p>Review and reply to incoming messages submitted via the public Contact page</p>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    <div class="pro-card">
+        <div class="pro-card-header">
+            <h5><i class="fas fa-inbox text-primary me-2"></i>Inquiries Inbox</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table-pro">
+                        <thead>
+                            <tr>
+                                <th>Sender Name</th>
+                                <th>Email Address</th>
+                                <th>Phone / WhatsApp</th>
+                                <th>Received On</th>
+                                <th class="text-end" style="width: 120px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <span class="avatar-circle">@((item.Name ?? "C").Substring(0, 1).ToUpper())</span>
+                                            <strong>@item.Name</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <a href="mailto:@item.EmailAddress" class="text-decoration-none">
+                                            @item.EmailAddress
+                                        </a>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.PhoneNumber))
+                                        {
+                                            <a href="tel:@item.PhoneNumber" class="text-decoration-none fw-semibold">
+                                                @item.PhoneNumber
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@item.CreatedAt.ToString("dd-MMM-yyyy HH:mm")</small>
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-action="Details" asp-route-id="@item.ContactId" class="btn btn-sm btn-outline-primary rounded-pill px-3" title="View Full Message">
+                                            <i class="fas fa-eye me-1"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-envelope text-muted" style="font-size: 3.5rem;"></i>
+                    <h5 class="mt-3 text-dark fw-bold">No Contact Inquiries</h5>
+                    <p class="text-muted">No messages or queries have been received yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

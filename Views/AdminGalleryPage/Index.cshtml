@@ -1,0 +1,94 @@
+@model IEnumerable<SairBharari.Models.GalleryItem>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Gallery Page Album";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-camera-retro text-primary me-2"></i>Gallery Page Media</h2>
+        <p>Curate full-size banners and slideshow visuals displayed on the dedicated Photo Gallery page</p>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-primary shadow-sm rounded-pill px-3">
+            <i class="fas fa-plus-circle me-1"></i> Add Gallery Banner
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 12px;">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="pro-card">
+        <div class="pro-card-header">
+            <h5><i class="fas fa-images text-primary me-2"></i>Page Slides (@(Model?.Count() ?? 0))</h5>
+        </div>
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table-pro">
+                        <thead>
+                            <tr>
+                                <th style="width: 70px;">Seq</th>
+                                <th style="width: 100px;">Preview</th>
+                                <th>Asset Path</th>
+                                <th>Caption</th>
+                                <th class="text-end" style="width: 140px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">#@item.SeqNo</span>
+                                    </td>
+                                    <td>
+                                        <div style="width: 80px; height: 50px; border-radius: 8px; overflow: hidden; background: #eee;">
+                                            <img src="@item.ImageUrl" alt="Gallery Slide" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.onerror=null;this.src='/images/GalleryPage/placeholder.jpg';" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark">@System.IO.Path.GetFileName(item.ImageUrl ?? "")</div>
+                                        <small class="text-muted">@item.ImageUrl</small>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted">@(string.IsNullOrEmpty(item.Caption) ? "-" : item.Caption)</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Edit" asp-route-id="@item.SeqNo" class="btn btn-outline-primary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@item.SeqNo" class="btn btn-outline-danger" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-photo-video text-muted" style="font-size: 3.5rem;"></i>
+                    <h5 class="mt-3 text-dark fw-bold">No Gallery Slides Yet</h5>
+                    <p class="text-muted">Get started by adding wide banners to the gallery album.</p>
+                    <a asp-action="Create" class="btn btn-primary rounded-pill px-4 mt-2">
+                        <i class="fas fa-plus-circle me-1"></i> Add Gallery Banner
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

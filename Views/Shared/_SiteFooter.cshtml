@@ -1,0 +1,81 @@
+@inject SairBharari.Services.ISiteSettingsService SiteSettings
+<footer class="modern-footer">
+    <div class="container">
+        <div class="row">
+            <!-- Brand & Mission Column -->
+            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
+                <a asp-action="trek" asp-controller="Dashboard">
+                    <img src="~/images/footer-logo.png" alt="SairBharari" style="max-height: 48px; margin-bottom: 18px;" />
+                </a>
+                <p style="color: #9ca3af; line-height: 1.8; font-size: 14.5px;">
+                    <strong style="color: #f04c26; font-size: 16px;">@(SiteSettings.GetSettings().Tagline ?? "सैर भरारी - निसर्गाच्या सान्निध्यात.")</strong><br>
+                    Curating authentic trekking, peak climbs, and camping expeditions across Maharashtra and beyond.
+                </p>
+                <div style="margin-top: 15px;">
+                    <a href="@SiteSettings.GetWhatsAppUrl()" target="_blank" class="btn btn-sm" style="background: #25D366; color: #fff; font-weight: 700; border-radius: 20px; padding: 6px 16px; margin-right: 8px;">
+                        <i class="fa fa-whatsapp"></i> WhatsApp Us
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Links Column -->
+            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
+                <h4>Quick Links</h4>
+                <ul style="padding-left: 0; list-style: none;">
+                    <li style="margin-bottom: 10px;">
+                        <a asp-action="trek" asp-controller="Dashboard">
+                            <i class="fa fa-angle-right" style="color: #f04c26; margin-right: 6px;"></i> Home
+                        </a>
+                    </li>
+                    <li style="margin-bottom: 10px;">
+                        <a asp-action="About" asp-controller="Dashboard">
+                            <i class="fa fa-angle-right" style="color: #f04c26; margin-right: 6px;"></i> About SairBharari
+                        </a>
+                    </li>
+                    <li style="margin-bottom: 10px;">
+                        <a href="@Url.Action("trek", "Dashboard")#UpcomingTreks">
+                            <i class="fa fa-angle-right" style="color: #f04c26; margin-right: 6px;"></i> Upcoming Treks
+                        </a>
+                    </li>
+                    <li style="margin-bottom: 10px;">
+                        <a asp-action="Gallery" asp-controller="Dashboard">
+                            <i class="fa fa-angle-right" style="color: #f04c26; margin-right: 6px;"></i> Photo Gallery
+                        </a>
+                    </li>
+                    <li style="margin-bottom: 10px;">
+                        <a asp-action="Contact" asp-controller="Dashboard">
+                            <i class="fa fa-angle-right" style="color: #f04c26; margin-right: 6px;"></i> Contact & Inquiries
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Contact Us Column -->
+            <div class="col-md-4 col-sm-12" style="margin-bottom: 30px;">
+                <h4>Contact Us</h4>
+                <ul class="modern-footer-contact" style="padding-left: 0; list-style: none;">
+                    <li>
+                        <i class="fa fa-map-marker"></i>
+                        <span>@SiteSettings.GetLocation()</span>
+                    </li>
+                    <li>
+                        <i class="fa fa-phone"></i>
+                        <a href="tel:@SiteSettings.GetCleanPhone()">@SiteSettings.GetContactNumber()</a>
+                    </li>
+                    <li>
+                        <i class="fa fa-whatsapp"></i>
+                        <a href="@SiteSettings.GetWhatsAppUrl()" target="_blank">Chat with Us on WhatsApp</a>
+                    </li>
+                    <li>
+                        <i class="fa fa-envelope"></i>
+                        <a href="mailto:@SiteSettings.GetEmailAddress()">@SiteSettings.GetEmailAddress()</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="modern-footer-bottom" style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 20px; text-align: center; color: #9ca3af; font-size: 13.5px;">
+            Copyright © @DateTime.Now.Year SairBharari Trekking Agency. All rights reserved.
+        </div>
+    </div>
+</footer>

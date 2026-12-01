@@ -1,0 +1,55 @@
+@model IEnumerable<SairBharari.Models.GalleryItem>
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Photo Gallery - SairBharari";
+}
+<section class="about-hero-section text-center">
+        <div class="container">
+            <span style="color: #f04c26; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Expedition Moments</span>
+            <h1 style="font-size: 42px; font-weight: 700; color: #111827; margin: 10px 0 15px;">Our Trail Gallery</h1>
+            <p style="color: #4b5563; max-width: 650px; margin: 0 auto; font-size: 16px; line-height: 1.7;">
+                Breathtaking views, challenging climbs, campfire stories, and unforgettable smiles captured along the trails of Maharashtra and beyond.
+            </p>
+        </div>
+    </section>
+
+    <!-- Gallery Grid -->
+    <section style="padding: 32px 0; background: #ffffff;">
+        <div class="container">
+            @if (Model != null && Model.Any())
+            {
+                <div class="row">
+                    @foreach (var item in Model)
+                    {
+                        var rawUrl = item.ImageUrl ?? string.Empty;
+                        var imagePath = rawUrl.StartsWith("/") ? rawUrl : "/" + rawUrl;
+
+                        <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
+                            <div class="modern-gallery-item" style="height: 280px;">
+                                <img src="@imagePath" alt="@(item.Caption ?? "Trail Photo")" />
+                                <div class="modern-gallery-overlay">
+                                    <a href="@imagePath" data-fancybox="gallery" data-caption="@(item.Caption ?? string.Empty)" class="modern-gallery-icon">
+                                        <i class="fa fa-search-plus" aria-hidden="true"></i>
+                                    </a>
+                                    <p class="modern-gallery-caption">@(item.Caption ?? "Trail Memory")</p>
+                                    <small style="color: rgba(255,255,255,0.7); font-size: 12px;">
+                                        <i class="fa fa-calendar-o" style="margin-right: 4px;"></i>@(item.CreatedOn != DateTime.MinValue ? item.CreatedOn.ToString("dd MMM yyyy") : "")
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5" style="padding: 60px 20px;">
+                    <i class="fa fa-camera" style="font-size: 48px; color: #f04c26; margin-bottom: 15px;"></i>
+                    <h3>New Photos Coming Soon</h3>
+                    <p class="text-muted">We are uploading fresh highlights from our latest trails. Stay tuned!</p>
+                </div>
+            }
+        </div>
+    </section>
+
+    <!-- Footer -->

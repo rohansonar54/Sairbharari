@@ -1,0 +1,43 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<div class="navbar-option">
+    <div class="container">
+        <nav class="navbar navbar-default">
+            <div class="navbar-header">
+                <a class="navbar-brand" asp-action="trek" asp-controller="Dashboard">
+                    <img src="~/images/logo.png" alt="SairBharari Logo" />
+                </a>
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+            </div>
+            <div class="collapse navbar-collapse" id="myNavbar">
+                <ul class="nav navbar-nav navbar-left">
+                    <li class="@(string.Equals(currentAction, "trek", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <a asp-action="trek" asp-controller="Dashboard">Home</a>
+                    </li>
+                    <li class="@(string.Equals(currentAction, "About", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <a asp-action="About" asp-controller="Dashboard">About</a>
+                    </li>
+                    <li>
+                        <a href="@(string.Equals(currentAction, "trek", StringComparison.OrdinalIgnoreCase) ? "#UpcomingTreks" : Url.Action("trek", "Dashboard") + "#UpcomingTreks")">Upcoming Treks</a>
+                    </li>
+                    <li class="@(string.Equals(currentAction, "Gallery", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <a asp-action="Gallery" asp-controller="Dashboard">Gallery</a>
+                    </li>
+                    <li class="@(string.Equals(currentAction, "Contact", StringComparison.OrdinalIgnoreCase) ? "active" : "")">
+                        <a asp-action="Contact" asp-controller="Dashboard">Contact</a>
+                    </li>
+                    <li>
+                        <a href="#" data-toggle="modal" data-target="#adminLoginModal">
+                            <i class="fa fa-lock" style="margin-right: 4px;"></i> Admin Login
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+</div>

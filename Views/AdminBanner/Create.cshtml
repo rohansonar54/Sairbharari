@@ -1,0 +1,106 @@
+@model SairBharari.Models.Entities.BannerSlide
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Add Banner Slide";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-plus-circle text-primary me-2"></i>Add Banner Slide</h2>
+        <p>Create a new carousel text slide for the homepage hero banner (supports Marathi, Sanskrit, &amp; English)</p>
+    </div>
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Slides
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+    <div class="pro-card">
+        <div class="pro-card-header">
+            <h5 class="mb-0"><i class="fas fa-sliders me-2 text-primary"></i>Slide Content &amp; Preview</h5>
+        </div>
+        <div class="pro-card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="PrimaryHeading" class="form-label fw-bold">Main Heading (Dark Text) *</label>
+                                <input asp-for="PrimaryHeading" id="inputPrimary" class="form-control" placeholder="e.g. सैर or Explore" required oninput="updatePreview()" />
+                                <span asp-validation-for="PrimaryHeading" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="HighlightedHeading" class="form-label fw-bold">Highlighted Word (Orange Text)</label>
+                                <input asp-for="HighlightedHeading" id="inputHighlight" class="form-control" placeholder="e.g. भरारी or Sahyadri" oninput="updatePreview()" />
+                                <span asp-validation-for="HighlightedHeading" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Subheading" class="form-label fw-bold">Subheading / Tagline</label>
+                            <input asp-for="Subheading" id="inputSub" class="form-control" placeholder="e.g. निसर्गाच्या सान्निध्यात" oninput="updatePreview()" />
+                            <span asp-validation-for="Subheading" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="DisplayOrder" class="form-label fw-bold">Display Order</label>
+                                <input asp-for="DisplayOrder" type="number" class="form-control" min="1" max="99" />
+                                <span class="form-text text-muted small">Lower numbers appear first in the carousel rotation.</span>
+                            </div>
+
+                            <div class="col-md-6 d-flex align-items-center">
+                                <div class="form-check form-switch mt-3">
+                                    <input asp-for="IsActive" class="form-check-input" type="checkbox" id="isActiveSwitch" checked />
+                                    <label class="form-check-label fw-bold ms-2" for="isActiveSwitch">Active &amp; Visible on Homepage</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <label class="form-label fw-bold">Live Homepage Banner Preview</label>
+                        <div class="rounded-3 p-4 d-flex flex-column justify-content-center"
+                             style="min-height: 220px; background: linear-gradient(rgba(255,255,255,0.45), rgba(255,255,255,0.25)), url('/images/banner.jpg') center/cover no-repeat; border: 1px solid #e2e8f0;">
+                            <div style="font-size: 38px; font-weight: 800; color: #1f2937; line-height: 1.2;">
+                                <span id="previewPrimary">सैर</span>
+                                <span id="previewHighlight" style="color: #f04c26;">भरारी</span>
+                            </div>
+                            <div id="previewSub" style="font-size: 18px; font-weight: 700; color: #1f2937; margin-top: 8px; text-transform: uppercase;">
+                                निसर्गाच्या सान्निध्यात
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center pt-4 border-top mt-4">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4 py-2">
+                        <i class="fas fa-save me-1"></i> Save Banner Slide
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updatePreview() {
+            const p = document.getElementById('inputPrimary').value.trim();
+            const h = document.getElementById('inputHighlight').value.trim();
+            const s = document.getElementById('inputSub').value.trim();
+
+            document.getElementById('previewPrimary').textContent = p || 'सैर';
+            document.getElementById('previewHighlight').textContent = h ? ' ' + h : '';
+            document.getElementById('previewSub').textContent = s || '';
+        }
+        document.addEventListener('DOMContentLoaded', updatePreview);
+    </script>
+}

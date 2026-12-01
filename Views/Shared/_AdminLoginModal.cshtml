@@ -1,0 +1,42 @@
+<!-- Admin Login Modal -->
+<div class="modal fade" id="adminLoginModal" tabindex="-1" role="dialog" aria-labelledby="adminLoginModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="border-radius: 12px; overflow: hidden;">
+            <form asp-controller="Admin" asp-action="Index" method="post">
+                <div class="modal-header" style="background: #f04c26; color: #fff; padding: 18px 24px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff; opacity: 0.9;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" id="adminLoginModalLabel" style="color: #fff; font-weight: 700;">
+                        <i class="fa fa-lock" style="margin-right: 8px;"></i> SairBharari Admin Portal
+                    </h4>
+                </div>
+
+                <div class="modal-body" style="padding: 24px;">
+                    @if (TempData["LoginError"] != null)
+                    {
+                        <div class="alert alert-danger" style="border-radius: 8px;">
+                            <i class="fa fa-exclamation-triangle" style="margin-right: 6px;"></i> @TempData["LoginError"]
+                        </div>
+                    }
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="Username" style="font-weight: 600; color: #374151;">Username</label>
+                        <input type="text" class="form-control" name="Username" id="Username" placeholder="Enter admin username" required style="border-radius: 8px; padding: 10px 14px;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 16px;">
+                        <label for="Password" style="font-weight: 600; color: #374151;">Password</label>
+                        <input type="password" class="form-control" name="Password" id="Password" placeholder="Enter admin password" required style="border-radius: 8px; padding: 10px 14px;">
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="padding: 16px 24px; background: #f9fafb;">
+                    <button type="button" class="btn btn-default" data-dismiss="modal" style="border-radius: 20px;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background: #f04c26; border: none; border-radius: 20px; font-weight: 700; padding: 8px 25px;">
+                        Secure Login
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

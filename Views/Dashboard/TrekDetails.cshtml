@@ -1,0 +1,262 @@
+@model SairBharari.Models.TrekModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = $"{Model.Title} - SairBharari";
+}
+
+@section Styles {
+<style>
+        .modal-body .form-group {
+            margin-bottom: 16px;
+        }
+        .modal-body label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .modal-body .form-control {
+            border-radius: 8px;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+        }
+        .modal-body .form-control:focus {
+            border-color: #f04c26;
+            box-shadow: 0 0 0 3px rgba(240, 76, 38, 0.15);
+        }
+    </style>
+}
+<!-- Trek Header -->
+    <section class="trek-detail-top-header" style="background: linear-gradient(135deg, #fff3f0 0%, #ffffff 100%); padding: 16px 0 14px; border-bottom: 1px solid rgba(240,76,38,0.12);">
+        <div class="container text-center">
+            <span style="color: #f04c26; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Expedition Details</span>
+            <h1 style="font-size: clamp(24px, 5vw, 36px); font-weight: 700; color: #111827; margin: 4px 0 4px;">@Model.Title</h1>
+            @if (!string.IsNullOrEmpty(Model.Slogan))
+            {
+                <p style="font-size: 15.5px; color: #6b7280; max-width: 650px; margin: 0 auto 4px;">@Model.Slogan</p>
+            }
+
+            @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+            {
+                <div class="alert alert-success alert-dismissible" style="max-width: 600px; margin: 14px auto 0; border-radius: 8px;">
+                    <h4 style="margin: 0;"><i class="fa fa-check-circle me-1"></i> @TempData["SuccessMessage"]</h4>
+                </div>
+            }
+            else if (Model.IsPastEvent)
+            {
+                <span class="badge" style="background: #6b7280; font-size: 14px; padding: 8px 18px; border-radius: 20px; margin-top: 6px;">
+                    <i class="fa fa-history"></i> Past Event Completed
+                </span>
+            }
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="trek-detail-main-section" style="padding: 22px 0 36px; background: #fdfdfd;">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-10 col-md-offset-1">
+                    <!-- Trek Detail Hero Image -->
+                    @if (!string.IsNullOrEmpty(Model.TrekDetailImagePath) || !string.IsNullOrEmpty(Model.ImagePath))
+                    {
+                        var displayImage = !string.IsNullOrEmpty(Model.TrekDetailImagePath) ? Model.TrekDetailImagePath : Model.ImagePath;
+                        <div class="trek-detail-hero" style="margin-bottom: 18px;">
+                            <img src="@displayImage" alt="@Model.Title" style="width: 100%; max-height: 380px; object-fit: cover; border-radius: 14px;" />
+                        </div>
+                    }
+
+                    <!-- Highlights Cards -->
+                    <div class="row trek-highlights-row" style="margin-bottom: 16px;">
+                        <div class="col-md-4 col-sm-4 col-xs-12">
+                            <div class="trek-highlight-badge">
+                                <i class="fa fa-map-marker"></i>
+                                <div>
+                                    <div class="trek-highlight-label">Location</div>
+                                    <div class="trek-highlight-value">@Model.Location</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-4 col-xs-7">
+                            <div class="trek-highlight-badge">
+                                <i class="fa fa-calendar"></i>
+                                <div>
+                                    <div class="trek-highlight-label">Dates</div>
+                                    <div class="trek-highlight-value">
+                                        @(Model.FromDate != DateTime.MinValue ? Model.FromDate.ToString("dd MMM") : "TBD") - 
+                                        @(Model.ToDate != DateTime.MinValue ? Model.ToDate.ToString("dd MMM yyyy") : "TBD")
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-4 col-xs-5">
+                            <div class="trek-highlight-badge">
+                                <i class="fa fa-inr"></i>
+                                <div>
+                                    <div class="trek-highlight-label">Trek Fees</div>
+                                    <div class="trek-highlight-value">₹@Model.TrekFees.ToString("N0")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!Model.IsPastEvent)
+                    {
+                        <div class="text-center" style="margin: 10px 0 24px;">
+                            <button class="btn btn-primary btn-lg btn-block-xs" style="background: #f04c26; border: none; border-radius: 30px; padding: 14px 45px; font-size: 17px; font-weight: 700; text-transform: uppercase; box-shadow: 0 6px 20px rgba(240,76,38,0.35);" data-toggle="modal" data-target="#joinTrekModal">
+                                <i class="fa fa-hiking" style="margin-right: 8px;"></i> Book Your Slot Now
+                            </button>
+                        </div>
+                    }
+
+                    <!-- Overview / Description -->
+                    <div class="trek-overview-card" style="background: #ffffff; padding: 26px 28px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 24px; border: 1px solid #f3f4f6;">
+                        <h3 style="font-size: 24px; font-weight: 700; color: #111827; margin: 0 0 18px; border-bottom: 2px solid #fff3f0; padding-bottom: 10px;">
+                            <i class="fa fa-info-circle text-orange" style="margin-right: 8px;"></i> Trek Overview
+                        </h3>
+                        <div style="font-size: 16px; line-height: 1.9; color: #4b5563;">
+                            @Html.Raw(System.Net.WebUtility.HtmlDecode(Model.Description ?? string.Empty))
+                        </div>
+                    </div>
+
+                    <!-- Accordion Details (Itinerary, Inclusions/Exclusions, Packing List) -->
+                    <div class="trek-modern-accordion">
+                        <div class="accordion-header-wrap">
+                            <h3 style="font-size: 20px; font-weight: 700; color: #111827; margin: 0;">
+                                <i class="fa fa-list-ul text-orange" style="margin-right: 8px;"></i> Trail Plan & Essentials
+                            </h3>
+                            <div class="accordion-corner-hint">
+                                <i class="fa fa-hand-pointer-o"></i> Click to Expand Details
+                            </div>
+                        </div>
+
+                        <div class="panel-group" id="trek-accordion" role="tablist" aria-multiselectable="true">
+                            @if (!string.IsNullOrEmpty(Model.Itinerary))
+                            {
+                                <div class="panel panel-default">
+                                    <div class="panel-heading" role="tab" id="headingOne" data-toggle="collapse" data-parent="#trek-accordion" href="#collapseOne" aria-expanded="false">
+                                        <h4 class="panel-title">
+                                            <a class="collapsed" role="button">
+                                                <i class="fa fa-map-signs text-orange"></i> Detailed Trail Itinerary
+                                                <i class="fa fa-chevron-down pull-right" style="font-size: 13px; margin-top: 4px; color: #9ca3af;"></i>
+                                            </a>
+                                        </h4>
+                                    </div>
+                                    <div id="collapseOne" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingOne">
+                                        <div class="panel-body">
+                                            @Html.Raw(System.Net.WebUtility.HtmlDecode(Model.Itinerary))
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(Model.InclusionsExclusions))
+                            {
+                                <div class="panel panel-default">
+                                    <div class="panel-heading" role="tab" id="headingTwo" data-toggle="collapse" data-parent="#trek-accordion" href="#collapseTwo" aria-expanded="false">
+                                        <h4 class="panel-title">
+                                            <a class="collapsed" role="button">
+                                                <i class="fa fa-check-circle text-orange"></i> Inclusions & Exclusions
+                                                <i class="fa fa-chevron-down pull-right" style="font-size: 13px; margin-top: 4px; color: #9ca3af;"></i>
+                                            </a>
+                                        </h4>
+                                    </div>
+                                    <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingTwo">
+                                        <div class="panel-body">
+                                            @Html.Raw(System.Net.WebUtility.HtmlDecode(Model.InclusionsExclusions))
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(Model.PackingList))
+                            {
+                                <div class="panel panel-default">
+                                    <div class="panel-heading" role="tab" id="headingThree" data-toggle="collapse" data-parent="#trek-accordion" href="#collapseThree" aria-expanded="false">
+                                        <h4 class="panel-title">
+                                            <a class="collapsed" role="button">
+                                                <i class="fa fa-suitcase text-orange"></i> Essential Packing List
+                                                <i class="fa fa-chevron-down pull-right" style="font-size: 13px; margin-top: 4px; color: #9ca3af;"></i>
+                                            </a>
+                                        </h4>
+                                    </div>
+                                    <div id="collapseThree" class="panel-collapse collapse" role="tabpanel" aria-labelledby="headingThree">
+                                        <div class="panel-body">
+                                            @Html.Raw(System.Net.WebUtility.HtmlDecode(Model.PackingList))
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Join Trek Modal -->
+    <div class="modal fade" id="joinTrekModal" tabindex="-1" role="dialog" aria-labelledby="joinTrekModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-md" role="document">
+            <form asp-action="JoinTrek" asp-controller="Dashboard" method="post" class="modal-content" style="border-radius: 14px; overflow: hidden; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+                <input type="hidden" name="TrekId" value="@Model.TrekId" />
+                <div class="modal-header" style="background: #f04c26; color: #ffffff; padding: 20px;">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff; opacity: 0.9;">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title fw-bold" id="joinTrekModalLabel" style="color: #fff;">
+                        <i class="fa fa-hiking me-2"></i> Join @Model.Title
+                    </h4>
+                    <small style="color: rgba(255,255,255,0.85);">Fill out your participant details to reserve your slot</small>
+                </div>
+
+                <div class="modal-body" style="padding: 25px;">
+                    <div class="form-group">
+                        <label>Full Name <span style="color: red;">*</span></label>
+                        <input name="FullName" class="form-control" placeholder="e.g. Ramesh Patil" required />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Email Address <span class="text-muted" style="font-size: 12px; font-weight: normal;">(Optional)</span></label>
+                                <input name="Email" type="email" class="form-control" placeholder="name@domain.com (optional)" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Phone / WhatsApp <span style="color: red;">*</span></label>
+                                <input name="PhoneNumber" type="tel" class="form-control" placeholder="10-digit number" required />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Age <span style="color: red;">*</span></label>
+                                <input name="Age" type="number" min="8" max="85" class="form-control" placeholder="e.g. 24" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label>Aadhaar / PAN Number <span style="color: red;">*</span></label>
+                                <input name="AdharPanNumber" class="form-control" placeholder="ID Number for permit" required />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>City & Full Address <span style="color: red;">*</span></label>
+                        <textarea name="Address" rows="2" class="form-control" placeholder="Your current residential address" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Additional Notes / Medical Conditions (Optional)</label>
+                        <textarea name="AdditionalNotes" rows="2" class="form-control" placeholder="Any dietary preferences, allergies, or previous trek experience..."></textarea>
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="padding: 16px 25px; background: #f9fafb;">
+                    <button type="button" class="btn btn-default" data-dismiss="modal" style="border-radius: 20px;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background: #f04c26; border: none; border-radius: 20px; font-weight: 700; padding: 8px 24px;">
+                        Confirm & Reserve Slot
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>

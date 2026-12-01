@@ -1,0 +1,159 @@
+@model SairBharari.Models.ContactUsModel
+@inject SairBharari.Services.ISiteSettingsService SiteSettings
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Contact Us - SairBharari";
+}
+
+@section Styles {
+<style>
+        .contact-form-group {
+            margin-bottom: 20px;
+        }
+        .contact-form-group label {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        .contact-form-group .form-control {
+            border-radius: 8px;
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+        .contact-form-group .form-control:focus {
+            border-color: #f04c26;
+            box-shadow: 0 0 0 3px rgba(240, 76, 38, 0.15);
+            outline: none;
+        }
+    </style>
+}
+<section class="about-hero-section text-center">
+        <div class="container">
+            <span style="color: #f04c26; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Get In Touch</span>
+            <h1 style="font-size: 42px; font-weight: 700; color: #111827; margin: 10px 0 15px;">Connect With Our Trail Team</h1>
+            <p style="color: #4b5563; max-width: 650px; margin: 0 auto; font-size: 16px; line-height: 1.7;">
+                Have questions about an upcoming trek, customized group events, or corporate expeditions? Reach out to us anytime!
+            </p>
+        </div>
+    </section>
+
+    <!-- Content Section -->
+    <section style="padding: 32px 0; background: #ffffff;">
+        <div class="container">
+            <div class="row">
+                <!-- Contact Info Column -->
+                <div class="col-md-5 col-sm-12" style="margin-bottom: 30px;">
+                    <div class="contact-info-card">
+                        <div class="contact-info-icon" style="background: #e8f5e9; color: #2e7d32;">
+                            <i class="fa fa-whatsapp"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Direct WhatsApp Chat</h4>
+                            <p>Fastest way to get trek confirmations, itineraries, and booking slots.</p>
+                            <a href="@SiteSettings.GetWhatsAppUrl()" target="_blank" class="btn btn-sm btn-success" style="margin-top: 8px; border-radius: 20px; font-weight: 600;">
+                                <i class="fa fa-whatsapp me-1"></i> Chat on WhatsApp
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="contact-info-card">
+                        <div class="contact-info-icon">
+                            <i class="fa fa-phone"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Phone Inquiries</h4>
+                            <p>Available Monday to Sunday, 9:00 AM – 8:00 PM IST</p>
+                            <a href="tel:@SiteSettings.GetCleanPhone()" style="color: #f04c26; font-weight: 700; font-size: 16px; display: inline-block; margin-top: 6px;">
+                                @SiteSettings.GetContactNumber()
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="contact-info-card">
+                        <div class="contact-info-icon">
+                            <i class="fa fa-map-marker"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Base Location</h4>
+                            <p>@SiteSettings.GetLocation()<br>Covering Sahyadri treks, Western Ghats, and high-altitude Himalayan expeditions.</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-info-card">
+                        <div class="contact-info-icon">
+                            <i class="fa fa-envelope"></i>
+                        </div>
+                        <div class="contact-info-content">
+                            <h4>Email Us</h4>
+                            <p>For sponsorship, custom treks, or corporate team outings:</p>
+                            <span style="color: #4b5563; font-weight: 600;">@SiteSettings.GetEmailAddress()</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form Column -->
+                <div class="col-md-7 col-sm-12">
+                    <div class="modern-form-card">
+                        <h3 style="font-size: 24px; font-weight: 700; color: #111827; margin: 0 0 10px;">Send Us a Message</h3>
+                        <p style="color: #6b7280; margin-bottom: 25px; font-size: 14px;">
+                            Fill out the form below and our team will get back to you promptly.
+                        </p>
+
+                        @if (!string.IsNullOrEmpty(TempData["SuccessMessage"] as string))
+                        {
+                            <div class="alert alert-success" style="border-radius: 8px; margin-bottom: 25px;">
+                                <h4 style="margin: 0 0 10px; font-size: 17px;"><i class="fa fa-check-circle me-1"></i> @TempData["SuccessMessage"]</h4>
+                                @if (!string.IsNullOrEmpty(TempData["WaUrl"] as string))
+                                {
+                                    <p style="margin-bottom: 12px; font-size: 14px;">Click below to send your query directly over WhatsApp:</p>
+                                    <a href="@TempData["WaUrl"]" target="_blank" class="btn btn-success" style="border-radius: 20px; font-weight: 600;">
+                                        <i class="fa fa-whatsapp"></i> Continue on WhatsApp
+                                    </a>
+                                }
+                            </div>
+                        }
+
+                        <form asp-action="Contact" asp-controller="Dashboard" method="post">
+                            <div class="contact-form-group">
+                                <label asp-for="Name">Your Full Name *</label>
+                                <input asp-for="Name" class="form-control" placeholder="e.g. Rahul Sharma" required />
+                                <span asp-validation-for="Name" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="contact-form-group">
+                                        <label asp-for="EmailAddress">Email Address *</label>
+                                        <input asp-for="EmailAddress" type="email" class="form-control" placeholder="name@example.com" required />
+                                        <span asp-validation-for="EmailAddress" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="contact-form-group">
+                                        <label asp-for="PhoneNumber">Mobile / WhatsApp Number</label>
+                                        <input asp-for="PhoneNumber" type="tel" class="form-control" placeholder="e.g. +91 9876543210" />
+                                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="contact-form-group">
+                                <label asp-for="Query">How can we help you? *</label>
+                                <textarea asp-for="Query" class="form-control" rows="5" placeholder="Tell us about the trek you are interested in, group size, or any questions..." required></textarea>
+                                <span asp-validation-for="Query" class="text-danger small"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-adventure" style="background: #f04c26; color: #ffffff; padding: 12px 30px; font-size: 15px; font-weight: 700; border-radius: 25px; border: none; text-transform: uppercase; box-shadow: 0 4px 15px rgba(240,76,38,0.3);">
+                                <i class="fa fa-paper-plane" style="margin-right: 6px;"></i> Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->

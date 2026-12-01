@@ -1,0 +1,167 @@
+@model IEnumerable<SairBharari.Models.Entities.TrailLeader>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Trail Leaders & Team";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-users-cog text-primary me-2"></i>Meet Our Trail Leaders</h2>
+        <p>Manage the expedition leaders, mountaineering guides, and team members displayed on the About Us page</p>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-primary px-3 py-2 shadow-sm rounded-pill">
+            <i class="fas fa-user-plus me-1"></i> Add New Leader
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 12px; background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3) !important;">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 12px;">
+            <i class="fas fa-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-3" style="background: var(--admin-card-bg, #ffffff);">
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3" style="width: 80px;">Photo</th>
+                                <th>Leader Details</th>
+                                <th>Role / Title</th>
+                                <th style="max-width: 300px;">Biography</th>
+                                <th class="text-center" style="width: 100px;">Order</th>
+                                <th class="text-center" style="width: 120px;">Status</th>
+                                <th class="text-end pe-3" style="width: 160px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3">
+                                        <div style="width: 54px; height: 54px; border-radius: 50%; overflow: hidden; background: #e5e7eb; border: 2px solid #6366f1; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                                            <img src="@(string.IsNullOrEmpty(item.ImagePath) ? "/images/trail.jpg" : item.ImagePath)" 
+                                                 alt="@item.FullName" 
+                                                 style="width: 100%; height: 100%; object-fit: cover;" 
+                                                 onerror="this.src='/images/trail.jpg'" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold fs-6 text-dark">@item.FullName</div>
+                                        <small class="text-muted">ID: #@item.LeaderId &bull; Added @item.CreatedOn.ToString("dd MMM yyyy")</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-primary border border-primary px-2 py-1 rounded-pill">
+                                            <i class="fas fa-compass me-1"></i>@item.Role
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 text-muted small" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                            @(string.IsNullOrEmpty(item.Bio) ? "No biography provided." : item.Bio)
+                                        </p>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-secondary rounded-pill px-2 py-1">@item.DisplayOrder</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <form asp-action="ToggleStatus" asp-route-id="@item.LeaderId" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            @if (item.IsActive)
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-2 py-0" title="Click to hide from site" style="font-size: 12px;">
+                                                    <i class="fas fa-check-circle me-1"></i>Active
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0" title="Click to show on site" style="font-size: 12px;">
+                                                    <i class="fas fa-eye-slash me-1"></i>Hidden
+                                                </button>
+                                            }
+                                        </form>
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Edit" asp-route-id="@item.LeaderId" class="btn btn-outline-primary" title="Edit Leader">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" title="Delete Leader" 
+                                                    onclick="confirmDeleteLeader(@item.LeaderId, '@item.FullName.Replace("'", "\\'")')">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-users fa-3x mb-3 text-secondary opacity-50"></i>
+                    <h5>No Trail Leaders Found</h5>
+                    <p class="small">Add leaders to showcase your team on the public About Us page.</p>
+                    <a asp-action="Create" class="btn btn-primary btn-sm rounded-pill mt-2">
+                        <i class="fas fa-plus me-1"></i> Add First Leader
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteLeaderModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <i class="fas fa-user-times text-danger fa-3x mb-3"></i>
+                <h5>Are you sure you want to remove this leader?</h5>
+                <p class="text-muted mb-0" id="deleteLeaderName"></p>
+                <p class="small text-danger mt-2 mb-0">This will immediately remove them from the About Us leadership section.</p>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteLeaderForm" method="post" asp-action="Delete">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="deleteLeaderId" name="id" value="" />
+                    <button type="submit" class="btn btn-danger">Yes, Delete Leader</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmDeleteLeader(id, name) {
+            document.getElementById('deleteLeaderId').value = id;
+            document.getElementById('deleteLeaderName').innerHTML = '<strong>' + name + '</strong>';
+            var myModal = new bootstrap.Modal(document.getElementById('deleteLeaderModal'));
+            myModal.show();
+        }
+    </script>
+}

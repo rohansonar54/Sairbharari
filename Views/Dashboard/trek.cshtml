@@ -1,0 +1,471 @@
+@model SairBharari.Models.HomePageViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "SairBharari - निसर्गाच्या सान्निध्यात | Upcoming Treks & Expeditions";
+}
+
+@section Styles {
+    <style>
+        .blog-textual-cont {
+            display: -webkit-box;
+            -webkit-line-clamp: 6;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4em;
+            max-height: calc(1.4em * 6);
+            text-overflow: ellipsis;
+        }
+            
+        /* Make the entire panel heading clickable */
+        .panel-heading[data-toggle="collapse"] {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+    </style>
+}
+
+<section class="header">
+    <partial name="_SiteHeader" />
+
+    <section class="banner">
+        <div class="container">
+            <div class="banner-content">
+                @{
+                    var bannerSlides = Model.BannerSlides ?? new List<SairBharari.Models.Entities.BannerSlide>();
+                }
+                <div class="owl-carousel owl-theme">
+                    @if (bannerSlides.Any())
+                    {
+                        foreach (var slide in bannerSlides)
+                        {
+                            <div class="item">
+                                <h1>
+                                    @slide.PrimaryHeading
+                                    @if (!string.IsNullOrWhiteSpace(slide.HighlightedHeading))
+                                    {
+                                        <span>@slide.HighlightedHeading</span>
+                                    }
+                                </h1>
+                                @if (!string.IsNullOrWhiteSpace(slide.Subheading))
+                                {
+                                    <p>@slide.Subheading</p>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="item">
+                            <h1>सैर <span>भरारी</span></h1>
+                            <p>निसर्गाच्या सान्निध्यात</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+</section>
+   <section class="about">
+        <div class="container">
+            <div class="banner-heading">
+                <h2>About us</h2>
+                <p class="font-16">
+Welcome to SairBharari, your trusted partner in unforgettable trekking adventures and curated travel events.
+We are a passionate team of explorers, nature lovers, and travel experts dedicated to helping you discover the most scenic trails, majestic peaks, and offbeat experiences across India.
+Whether you're a seasoned trekker or a first-time explorer, our guided treks and immersive nature events are designed to reconnect you with the wild, challenge your limits, and leave you with stories worth sharing. From mountain summits to hidden waterfalls, we handpick every destination for its beauty, safety, and cultural significance.
+
+Come trek with us, and turn your journey into a lifetime memory.                </p>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="about-image">
+                        <img src="~/images/about-1.jpg" alt="" />
+                    </div>
+                    <div class="about-inner-content">
+                        <img src="" alt="" />
+                        <p>
+                            Mountain Treking, Camping
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="about-image">
+                        <img src="~/images/about-2.jpg" alt="" />
+                    </div>
+                    <div class="about-inner-content">
+                        <img src="" alt="" />
+                        <p>
+                            Adventure, Scenic Hikes
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="about-image">
+                        <img src="~/images/about-3.jpg" alt="" />
+                    </div>
+                    <div class="about-inner-content">
+                        <img src="" alt="" />
+                        <p>
+                            Mountain Biking Trips
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+   
+    <section class="blog" id="UpcomingTreks" style="padding: 70px 0; background: #fdfdfd;">
+        <div class="container">
+            <div class="banner-heading text-center" style="margin-bottom: 25px;">
+                <span style="color: #f04c26; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Adventures Await</span>
+                <div style="text-align: center;">
+                    <h2 class="heading-single-line">Upcoming Treks & Expeditions</h2>
+                </div>
+                <p style="color: #6b7280; max-width: 650px; margin: 10px auto 0; font-size: 16px;">
+                    Hand-picked weekend treks, peak climbs, and scenic trails guided by certified trek leaders.
+                </p>
+            </div>
+
+            <div class="row modern-trek-grid">
+                @if (Model.Treks != null && Model.Treks.Any())
+                {
+                    foreach (var trek in Model.Treks)
+                    {
+                        var imageSrc = string.IsNullOrEmpty(trek.ImagePath) ? "/images/banner.jpg" : trek.ImagePath;
+
+                        <div class="col-lg-4 col-md-6 col-sm-12">
+                            <div class="float-card-wrapper">
+                                <div class="float-trek-card">
+                                    <!-- Floating Top Card (Expedition Pass) -->
+                                    <div class="float-card-top" onclick="window.location.href='@Url.Action("TrekDetails", "Dashboard", new { source = "PageB", id = trek.TrekId })'">
+                                        <div class="float-card-img-wrap">
+                                            <img src="@imageSrc" alt="@trek.Title" onerror="this.src='/images/banner.jpg'" />
+                                            <div class="float-card-overlay"></div>
+                                        </div>
+
+                                        <div class="float-card-header">
+                                            <div class="float-card-chip">
+                                                <i class="fa fa-compass"></i>
+                                                <span>EXPEDITION</span>
+                                            </div>
+                                            <div class="float-card-badge">
+                                                <span class="badge-price">₹@trek.TrekFees.ToString("N0")</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="float-card-info">
+                                            <h4 class="float-card-title">@trek.Title</h4>
+                                            <div class="float-card-date">
+                                                <i class="fa fa-calendar-check-o"></i>
+                                                @(trek.FromDate != DateTime.MinValue ? trek.FromDate.ToString("dd MMM yyyy") : "Weekend Trek")
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Main Card Body Container -->
+                                    <div class="float-card-body">
+                                        <div class="float-card-location">
+                                            <i class="fa fa-map-marker"></i>
+                                            <span>@trek.Location</span>
+                                        </div>
+
+                                        <p class="float-card-desc">
+                                            @(string.IsNullOrEmpty(trek.Slogan) ? (string.IsNullOrEmpty(trek.Description) ? "Join our guided summit trek through scenic Sahyadri ridges." : trek.Description) : trek.Slogan)
+                                        </p>
+
+                                        <div class="float-card-meta-grid">
+                                            <div class="meta-item">
+                                                <span class="meta-lbl">Duration</span>
+                                                <span class="meta-val">
+                                                    @if (trek.FromDate != DateTime.MinValue && trek.ToDate != DateTime.MinValue)
+                                                    {
+                                                        var days = (trek.ToDate - trek.FromDate).Days + 1;
+                                                        <span>@(days > 1 ? $"{days} Days" : "1 Day")</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>2D / 1N</span>
+                                                    }
+                                                </span>
+                                            </div>
+                                            <div class="meta-item">
+                                                <span class="meta-lbl">Trail</span>
+                                                <span class="meta-val">Sahyadri</span>
+                                            </div>
+                                            <div class="meta-item">
+                                                <span class="meta-lbl">Expedition Fee</span>
+                                                <span class="meta-val text-price">₹@trek.TrekFees.ToString("N0")</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="float-card-actions">
+                                            <a asp-action="TrekDetails" asp-controller="Dashboard" asp-route-source="PageB" asp-route-id="@trek.TrekId" class="btn-float-view">
+                                                <i class="fa fa-info-circle"></i> View Details
+                                            </a>
+                                            <a asp-action="TrekDetails" asp-controller="Dashboard" asp-route-source="PageB" asp-route-id="@trek.TrekId" class="btn-float-join">
+                                                <i class="fa fa-ticket"></i> Book Slot
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-md-12 text-center" style="padding: 50px 20px;">
+                        <i class="fa fa-compass" style="font-size: 48px; color: #f04c26; margin-bottom: 15px;"></i>
+                        <h3>Exciting Treks Launching Soon!</h3>
+                        <p class="text-muted">We are curating brand new trails. Follow us on Instagram or contact us on WhatsApp for advance booking.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+ <section class="gallery" style="padding: 70px 0; background: #ffffff;">
+    <div class="container">
+        <div class="banner-heading text-center" style="margin-bottom: 40px;">
+            <span style="color: #f04c26; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">Trail Moments</span>
+            <div style="text-align: center;">
+                <h2 class="heading-single-line">Highlights & Memories</h2>
+            </div>
+            <p style="color: #6b7280; max-width: 600px; margin: 10px auto 0;">
+                Glimpses of sunrises, summits, waterfalls, and friendships forged on the trail.
+            </p>
+        </div>
+
+        <div class="row">
+            @{
+                var galleryImages = Model.GalleryImages ?? new List<SairBharari.Models.GalleryModel>();
+                int total = galleryImages.Count;
+            }
+            @for (int i = 0; i < total; i++)
+            {
+                var img = galleryImages[i];
+                var imgPath = Url.Content(img.ImagePath ?? string.Empty);
+                var linkUrl = string.IsNullOrEmpty(img.Link) ? imgPath : img.Link;
+
+                <div class="col-md-3 col-sm-6 col-xs-6" style="margin-bottom: 25px;">
+                    <div class="content-div text-center">
+                        <div class="gallery-image">
+                            <div class="gallery-overlay">
+                                <a href="@linkUrl" target="_blank" title="View Story">
+                                    <i class="fa fa-link" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                            <div class="gallery-image-wrapper">
+                                <img class="img-responsive" src="@imgPath" alt="Trail Highlight" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="text-center" style="margin-top: 25px;">
+            <a asp-action="Gallery" asp-controller="Dashboard" class="btn btn-default" style="border: 2px solid #f04c26; color: #f04c26; font-weight: 700; border-radius: 25px; padding: 10px 30px; text-transform: uppercase;">
+                Explore Full Gallery <i class="fa fa-arrow-right" style="margin-left: 6px;"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+
+<section class="trails">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="accordion1">
+                    <div class="banner-heading">
+                        <h2>Past Events</h2>
+                    </div>
+
+                    <div class="panel-group" id="accordion" role="tablist" aria-multiselectable="true">
+                        @{
+                            var pastTreks = Model.PastTreks ?? new List<SairBharari.Models.TrekModel>();
+                        }
+                        @for (int i = 0; i < pastTreks.Count; i++)
+                        {
+                            var trek = pastTreks[i];
+                            var isFirst = i == 0;
+                            var collapseId = $"collapse{i}";
+                            var headingId = $"heading{i}";
+
+                            <div class="panel panel-default">
+                                <div class="panel-heading" role="tab" id="@headingId" data-toggle="collapse" data-parent="#accordion" href="#@collapseId" aria-expanded="@(isFirst.ToString().ToLower())" aria-controls="@collapseId">
+                                    <h4 class="panel-title">
+                                        <a class="@(isFirst ? "" : "collapsed")" role="button">
+                                            @trek.Title
+                                        </a>
+                                    </h4>
+                                </div>
+
+                                <div id="@collapseId"
+                                     class="panel-collapse collapse @(isFirst ? "in" : "")"
+                                     role="tabpanel"
+                                     aria-labelledby="@headingId">
+                                    <div class="panel-body">
+                                        <div class="panel-pic">
+                                            <p>
+                                                @trek.Slogan
+                                                <a class="read-more" asp-action="TrekDetails" asp-controller="Dashboard" asp-route-id="@trek.TrekId" asp-route-source="PageA">...View Details</a>
+
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="trail-img">
+                    <img src="~/images/trail.jpg" alt="Trail Image" class="img-responsive" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+ 
+    <section class="challenge">
+        <div class="container">
+            <div class="heading">
+                <h2>
+                    If its doesn' t <span>Challange</span> you It Doesn't <span>Change</span> you
+                </h2>
+            </div>
+            <div class="challenge-text">
+                <p class="font-16">
+            Climb mountains, not so the world can see you, but so you can see the world.
+</p>
+            </div>
+            @* <form>
+                <div class="input-group">
+                    <input type="email" class="form-control" size="50" placeholder="Enter Your Email Address" required>
+                    <div class="input-group-btn">
+                        <button type="button" class="btn btn-danger">Free Trial</button>
+                    </div>
+                </div>
+            </form> *@
+        </div>
+    </section>
+   
+    <section class="partners">
+        <div class="container">
+            <div class="partner-images">
+                <img class="img-responsive" src="~/images/partners-1.jpg" alt="" />
+                <img class="img-responsive" src="~/images/partners-2.jpg" alt="" />
+                <img class="img-responsive" src="~/images/partners-3.jpg" alt="" />
+                <img class="img-responsive" src="~/images/partners-4.jpg" alt="" />
+                <img class="img-responsive" src="~/images/partners-5.jpg" alt="" />
+            </div>
+        </div>
+    </section>
+   
+    @section Scripts {
+    <script>
+        $(document).ready(function() {
+            var owl = $('.owl-carousel');
+            var hasMultipleSlides = @((Model.BannerSlides?.Count ?? 0) > 1 ? "true" : "false");
+            owl.owlCarousel({
+                margin: 10,
+                nav: hasMultipleSlides,
+                loop: hasMultipleSlides,
+                autoplay: hasMultipleSlides,
+                autoplayTimeout: 4500,
+                autoplayHoverPause: true,
+                responsive: {
+                    0: { items: 1 },
+                    600: { items: 1 },
+                    1000: { items: 1 }
+                }
+            });
+
+            if ($.fn.YouTubePopUp) {
+                $("a#video").YouTubePopUp();
+            }
+
+            // Scroll Reveal Motion for Cards (Mobile & Desktop)
+            const cardWrappers = document.querySelectorAll('.float-card-wrapper');
+            if ('IntersectionObserver' in window) {
+                const cardObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach((entry, idx) => {
+                        if (entry.isIntersecting) {
+                            setTimeout(() => {
+                                entry.target.classList.add('card-entered');
+                            }, idx * 100);
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+                cardWrappers.forEach(w => cardObserver.observe(w));
+            } else {
+                cardWrappers.forEach(w => w.classList.add('card-entered'));
+            }
+
+            // Interactive 3D Floating Card Tilt Motion (Both Desktop Hover and Mobile Touch)
+            const wrappers = document.querySelectorAll('.float-card-wrapper');
+            wrappers.forEach(wrapper => {
+                const card = wrapper.querySelector('.float-trek-card');
+                if (!card) return;
+
+                // Desktop hover tilt
+                wrapper.addEventListener('mousemove', e => {
+                    const rect = wrapper.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateX = ((y - centerY) / centerY) * -6;
+                    const rotateY = ((x - centerX) / centerX) * 6;
+                    
+                    card.style.transition = 'transform 0.1s ease-out';
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+                });
+
+                wrapper.addEventListener('mouseleave', () => {
+                    card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+                });
+
+                // Mobile touch tilt & tactile gesture
+                wrapper.addEventListener('touchstart', () => {
+                    card.style.transition = 'transform 0.12s ease-out';
+                }, { passive: true });
+
+                wrapper.addEventListener('touchmove', e => {
+                    if (e.touches && e.touches.length > 0) {
+                        const touch = e.touches[0];
+                        const rect = wrapper.getBoundingClientRect();
+                        if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+                            touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+                            const x = touch.clientX - rect.left;
+                            const y = touch.clientY - rect.top;
+                            const centerX = rect.width / 2;
+                            const centerY = rect.height / 2;
+                            const rotateX = ((y - centerY) / centerY) * -6;
+                            const rotateY = ((x - centerX) / centerX) * 6;
+                            card.style.transform = `perspective(800px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(0.99)`;
+                        }
+                    }
+                }, { passive: true });
+
+                const resetTouch = () => {
+                    card.style.transition = 'transform 0.5s cubic-bezier(0.16, 1, 0.3, 1)';
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+                };
+
+                wrapper.addEventListener('touchend', resetTouch, { passive: true });
+                wrapper.addEventListener('touchcancel', resetTouch, { passive: true });
+            });
+        });
+    </script>
+}

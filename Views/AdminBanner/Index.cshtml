@@ -1,0 +1,158 @@
+@model IEnumerable<SairBharari.Models.Entities.BannerSlide>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Home Banner Carousel";
+}
+
+<div class="admin-page-hero">
+    <div>
+        <h2><i class="fas fa-sliders text-primary me-2"></i>Home Banner Carousel Texts</h2>
+        <p>Add, edit, reorder, or hide the rotating hero banner headings &amp; taglines displayed on the homepage</p>
+    </div>
+    <div>
+        <a asp-action="Create" class="btn btn-primary px-3 py-2 shadow-sm rounded-pill">
+            <i class="fas fa-plus-circle me-1"></i> Add New Slide
+        </a>
+    </div>
+</div>
+
+<div class="admin-main-body">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 12px; background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3) !important;">
+            <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert" style="border-radius: 12px;">
+            <i class="fas fa-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-3" style="background: var(--admin-card-bg, #ffffff);">
+        <div class="card-body p-0">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-3 text-center" style="width: 80px;">Order</th>
+                                <th>Banner Preview (Main + Highlighted)</th>
+                                <th>Subheading / Tagline</th>
+                                <th class="text-center" style="width: 120px;">Status</th>
+                                <th class="text-end pe-3" style="width: 150px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3 text-center">
+                                        <span class="badge bg-secondary rounded-pill px-2 py-1">@item.DisplayOrder</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold fs-5 text-dark">
+                                            @item.PrimaryHeading
+                                            @if (!string.IsNullOrWhiteSpace(item.HighlightedHeading))
+                                            {
+                                                <span style="color: #f04c26;">@item.HighlightedHeading</span>
+                                            }
+                                        </div>
+                                        <small class="text-muted">Slide #@item.SlideId</small>
+                                    </td>
+                                    <td>
+                                        <span class="text-dark fw-medium">
+                                            @(string.IsNullOrWhiteSpace(item.Subheading) ? "—" : item.Subheading)
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <form asp-action="ToggleStatus" asp-route-id="@item.SlideId" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            @if (item.IsActive)
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-success rounded-pill px-2 py-0" title="Click to hide from homepage" style="font-size: 12px;">
+                                                    <i class="fas fa-check-circle me-1"></i>Active
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-2 py-0" title="Click to show on homepage" style="font-size: 12px;">
+                                                    <i class="fas fa-eye-slash me-1"></i>Hidden
+                                                </button>
+                                            }
+                                        </form>
+                                    </td>
+                                    <td class="text-end pe-3">
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Edit" asp-route-id="@item.SlideId" class="btn btn-outline-primary" title="Edit Slide">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" title="Delete Slide"
+                                                    onclick="confirmDeleteSlide(@item.SlideId, '@($"{item.PrimaryHeading} {item.HighlightedHeading}".Replace("'", "\\'"))')">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-sliders fa-3x mb-3 text-secondary opacity-50"></i>
+                    <h5>No Banner Slides Found</h5>
+                    <p class="small">Add slides to customize the rotating text on the homepage hero banner.</p>
+                    <a asp-action="Create" class="btn btn-primary btn-sm rounded-pill mt-2">
+                        <i class="fas fa-plus me-1"></i> Add First Slide
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteSlideModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <i class="fas fa-trash-alt text-danger fa-3x mb-3"></i>
+                <h5>Are you sure you want to remove this banner slide?</h5>
+                <p class="text-muted mb-0" id="deleteSlideTitle"></p>
+                <p class="small text-danger mt-2 mb-0">It will be removed from the homepage carousel immediately.</p>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteSlideForm" method="post" asp-action="Delete">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="deleteSlideId" name="id" value="" />
+                    <button type="submit" class="btn btn-danger">Yes, Delete Slide</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmDeleteSlide(id, title) {
+            document.getElementById('deleteSlideId').value = id;
+            document.getElementById('deleteSlideTitle').innerHTML = '<strong>' + title + '</strong>';
+            var myModal = new bootstrap.Modal(document.getElementById('deleteSlideModal'));
+            myModal.show();
+        }
+    </script>
+}
