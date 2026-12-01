@@ -24,10 +24,18 @@ jobs:
           dotnet-version: '10.x'
 
       - name: Build with dotnet
-        run: dotnet build --configuration Release
+        run: dotnet build SairBharari.csproj --configuration Release
 
       - name: dotnet publish
-        run: dotnet publish -c Release -o "${{env.DOTNET_ROOT}}/myapp"
+        run: dotnet publish SairBharari.csproj -c Release -o "${{env.DOTNET_ROOT}}/myapp"
+
+      - name: Trim non-Windows native runtimes for Azure F1
+        shell: pwsh
+        run: |
+          $rt = Join-Path $env:DOTNET_ROOT "myapp\runtimes"
+          if (Test-Path $rt) {
+            Get-ChildItem $rt -Directory | Where-Object { $_.Name -match '^(linux|osx|android|ios|tizen|browser)|arm' } | Remove-Item -Recurse -Force
+          }
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
@@ -47,13 +55,26 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: .net-app
-      
+
       - name: Login to Azure
         uses: azure/login@v2
         with:
           client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_1BD876E0118E42BEBE64488768DFF62C }}
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_EE8ACA465CB64515B30E85740C0EB710 }}
           subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_85021220F0044EDB852AC737A2A4E533 }}
+
+      - name: Stop Web App to release file locks
+        shell: pwsh
+        run: |
+          try {
+            $rg = az webapp list --query "[?name=='Sairbharari'].resourceGroup | [0]" -o tsv
+            if ($rg) {
+              az webapp stop --name Sairbharari --resource-group $rg
+              Start-Sleep -Seconds 5
+            }
+          } catch {
+            Write-Warning "Could not stop web app prior to deploy: $_"
+          }
 
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
@@ -62,4 +83,16 @@ jobs:
           app-name: 'Sairbharari'
           slot-name: 'Production'
           package: .
-          
+
+      - name: Start Web App
+        if: always()
+        shell: pwsh
+        run: |
+          try {
+            $rg = az webapp list --query "[?name=='Sairbharari'].resourceGroup | [0]" -o tsv
+            if ($rg) {
+              az webapp start --name Sairbharari --resource-group $rg
+            }
+          } catch {
+            Write-Warning "Could not start web app after deploy: $_"
+          }
