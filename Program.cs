@@ -39,30 +39,37 @@ var app = builder.Build();
 // Ensure BannerSlides table exists and seed default carousel texts on first run
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.ExecuteSqlRaw(@"
-        IF OBJECT_ID('dbo.BannerSlides', 'U') IS NULL
-        BEGIN
-            CREATE TABLE [dbo].[BannerSlides](
-                [SlideId] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-                [PrimaryHeading] NVARCHAR(150) NOT NULL,
-                [HighlightedHeading] NVARCHAR(150) NULL,
-                [Subheading] NVARCHAR(250) NULL,
-                [DisplayOrder] INT NOT NULL CONSTRAINT [DF_BannerSlides_DisplayOrder] DEFAULT (1),
-                [IsActive] BIT NOT NULL CONSTRAINT [DF_BannerSlides_IsActive] DEFAULT (1),
-                [CreatedOn] DATETIME NOT NULL CONSTRAINT [DF_BannerSlides_CreatedOn] DEFAULT (GETDATE())
-            );
-        END");
-
-    if (!db.BannerSlides.Any())
+    try
     {
-        db.BannerSlides.AddRange(
-            new BannerSlide { PrimaryHeading = "सैर", HighlightedHeading = "भरारी", Subheading = "निसर्गाच्या सान्निध्यात", DisplayOrder = 1, IsActive = true },
-            new BannerSlide { PrimaryHeading = "यत्र", HighlightedHeading = "साहसम्", Subheading = "तत्र जीवनम्", DisplayOrder = 2, IsActive = true },
-            new BannerSlide { PrimaryHeading = "चल", HighlightedHeading = "शिखरं", Subheading = "स्पृशामः", DisplayOrder = 3, IsActive = true },
-            new BannerSlide { PrimaryHeading = "यात्रया", HighlightedHeading = "अनुभवः,", Subheading = "अनुभवेन ज्ञानम्", DisplayOrder = 4, IsActive = true }
-        );
-        db.SaveChanges();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.ExecuteSqlRaw(@"
+            IF OBJECT_ID('dbo.BannerSlides', 'U') IS NULL
+            BEGIN
+                CREATE TABLE [dbo].[BannerSlides](
+                    [SlideId] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                    [PrimaryHeading] NVARCHAR(150) NOT NULL,
+                    [HighlightedHeading] NVARCHAR(150) NULL,
+                    [Subheading] NVARCHAR(250) NULL,
+                    [DisplayOrder] INT NOT NULL CONSTRAINT [DF_BannerSlides_DisplayOrder] DEFAULT (1),
+                    [IsActive] BIT NOT NULL CONSTRAINT [DF_BannerSlides_IsActive] DEFAULT (1),
+                    [CreatedOn] DATETIME NOT NULL CONSTRAINT [DF_BannerSlides_CreatedOn] DEFAULT (GETDATE())
+                );
+            END");
+
+        if (!db.BannerSlides.Any())
+        {
+            db.BannerSlides.AddRange(
+                new BannerSlide { PrimaryHeading = "सैर", HighlightedHeading = "भरारी", Subheading = "निसर्गाच्या सान्निध्यात", DisplayOrder = 1, IsActive = true },
+                new BannerSlide { PrimaryHeading = "यत्र", HighlightedHeading = "साहसम्", Subheading = "तत्र जीवनम्", DisplayOrder = 2, IsActive = true },
+                new BannerSlide { PrimaryHeading = "चल", HighlightedHeading = "शिखरं", Subheading = "स्पृशामः", DisplayOrder = 3, IsActive = true },
+                new BannerSlide { PrimaryHeading = "यात्रया", HighlightedHeading = "अनुभवः,", Subheading = "अनुभवेन ज्ञानम्", DisplayOrder = 4, IsActive = true }
+            );
+            db.SaveChanges();
+        }
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "Startup BannerSlides table check/seed failed. Verify the TrekDB connection string.");
     }
 }
 
