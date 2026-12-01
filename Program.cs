@@ -36,12 +36,13 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
-// Ensure BannerSlides table exists and seed default carousel texts on first run
+// Ensure database schema exists (for fresh databases like Azure SQL) and seed default BannerSlides
 using (var scope = app.Services.CreateScope())
 {
     try
     {
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.EnsureCreated();
         db.Database.ExecuteSqlRaw(@"
             IF OBJECT_ID('dbo.BannerSlides', 'U') IS NULL
             BEGIN
